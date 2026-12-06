@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="GMG Dashboard">
+  <title>Producer's Companion</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; }
+    html, body { width:100%; height:100%; height:100vh; overflow:hidden; }
+    body {
+      color:#D9EAF2; font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+      background-color:#030508; background-attachment:fixed;
+      background-image:radial-gradient(ellipse at 18% 18%,rgba(0,214,178,0.15),transparent 40%),radial-gradient(ellipse at 88% 74%,rgba(66,232,255,0.14),transparent 44%),radial-gradient(ellipse at 52% 115%,rgba(25,72,109,0.28),transparent 52%),linear-gradient(145deg,#07111D,#030508 72%,#07111D);
+    }
+    .watch {
+      width:100%; height:100%; height:100vh; margin:0; position:relative; overflow:hidden;
+      border:0; border-radius:0; background:transparent;
+    }
+    .header {
+      height:74px; position:absolute; top:0; right:0; left:0; z-index:3;
+      display:-ms-grid; display:grid; -webkit-align-items:center; align-items:center;
+      grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
+      padding:0 18px; border-bottom:1px solid rgba(66,232,255,0.12);
+      background:transparent;
+    }
+    .brand-lockup { display:-webkit-flex; display:flex; -webkit-align-items:center; align-items:center; }
+    .brand-logo-frame { display:block; width:36px; height:36px; -webkit-flex:0 0 36px; flex:0 0 36px; }
+    .brand-logo { display:block; width:100%; height:100%; object-fit:contain; }
+    .brand-copy { display:-webkit-flex; display:flex; -webkit-flex-direction:column; flex-direction:column; margin-left:10px; }
+    .brand-wordmark { color:#D9EAF2; font-size:16px; font-weight:700; letter-spacing:0.035em; }
+    .brand-wordmark:after { content:""; display:inline-block; width:5px; height:5px; margin:0 0 2px 8px; border-radius:50%; background:#42E8FF; box-shadow:0 0 7px rgba(66,232,255,0.38); }
+    .brand-subtitle { margin-top:3px; color:#7893A5; font-size:8px; font-weight:600; letter-spacing:0.18em; }
+    .brand-lockup { -ms-grid-column:1; justify-self:start; }
+    .header-weather { -ms-grid-column:2; justify-self:center; text-align:center; min-width:0; }
+    .header-weather-main { display:-webkit-flex; display:flex; -webkit-align-items:center; align-items:center; -webkit-justify-content:center; justify-content:center; white-space:nowrap; }
+    .header-weather-icon { color:#42E8FF; font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif; font-size:25px; line-height:1; margin-right:8px; }
+    .header-weather-temp { color:#D9EAF2; font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; font-size:22px; line-height:1; }
+    .header-weather-condition { margin-top:4px; color:#7893A5; font-size:11px; font-weight:600; letter-spacing:0.08em; white-space:nowrap; }
+    .header-clock { -ms-grid-column:3; justify-self:end; text-align:right; white-space:nowrap; }
+    .header-time { color:#D9F7FC; font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; font-size:27px; line-height:1.05; letter-spacing:0.015em; font-variant-numeric:tabular-nums; text-shadow:0 0 12px rgba(66,232,255,0.10); }
+    .header-date { margin-top:4px; color:#7893A5; font-size:11px; font-weight:700; letter-spacing:0.08em; }
+    .columns {
+      position:absolute; top:74px; right:0; bottom:0; left:0;
+      display:-ms-grid; display:grid;
+      grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+      min-width:0; min-height:0; padding:12px; grid-gap:12px;
+    }
+    .left-column, .right-column {
+      min-width:0; min-height:0; display:-ms-grid; display:grid; grid-row-gap:12px;
+    }
+    .left-column {
+      -ms-grid-column:1; grid-column:1;
+      grid-template-rows:minmax(0,405fr) minmax(0,259fr);
+    }
+    .right-column {
+      -ms-grid-column:2; grid-column:2;
+      display:-ms-grid; display:grid;
+      grid-template-rows:minmax(0,405fr) minmax(0,259fr);
+    }
+    .piano-card, .metro-card, .timer-card, .calendar-card { min-width:0; min-height:0; }
+    .glass-card {
+      display:-webkit-flex; display:flex; -webkit-flex-direction:column; flex-direction:column;
+      min-width:0; min-height:0; overflow:hidden; padding:13px 15px;
+      border:1px solid rgba(190,225,245,0.24); border-radius:25px;
+      background:rgba(15,28,43,0.82);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,0.13),0 8px 28px rgba(0,0,0,0.30),0 0 18px rgba(66,232,255,0.045);
+    }
+    @supports (-webkit-backdrop-filter:blur(1px)) {
+      .glass-card { background:rgba(15,28,43,0.53); -webkit-backdrop-filter:blur(16px) saturate(155%); backdrop-filter:blur(16px) saturate(155%); }
+    }
+    @supports (backdrop-filter:blur(1px)) {
+      .glass-card { background:rgba(15,28,43,0.53); backdrop-filter:blur(16px) saturate(155%); }
+    }
+    @media (display-mode:standalone) {
+      body { padding-top:20px; }
+      .watch { height:calc(100vh - 20px); }
+    }
+    .section-heading { -webkit-flex:0 0 auto; flex:0 0 auto; color:#7893A5; font-size:11px; font-weight:700; letter-spacing:0.16em; text-transform:uppercase; border-bottom:1px solid rgba(66,232,255,0.12); padding-bottom:7px; }
+    .tool-header { display:-webkit-flex; display:flex; -webkit-align-items:center; align-items:center; -webkit-justify-content:space-between; justify-content:space-between; -webkit-flex:0 0 auto; flex:0 0 auto; min-height:25px; }
+    .piano-mode-controls { display:-webkit-flex; display:flex; -webkit-align-items:center; align-items:center; }
+    .audio-state { display:inline-block; max-width:100px; overflow:hidden; margin-right:4px; color:#A9C1CD; font-size:8px; font-weight:600; letter-spacing:0.015em; white-space:nowrap; text-overflow:ellipsis; }
+    .audio-state.ready { color:#7FE7D1; }
+    .audio-state.error { color:#FFC1AD; }
+    .audio-enable { min-width:74px; padding-left:6px; padding-right:6px; color:#D9F7FC; }
+    .audio-enable:disabled { color:#7FE7D1; opacity:0.8; }
+    .tool-title, .section-heading { color:#D9EAF2; font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; font-size:11px; font-weight:700; letter-spacing:0.12em; line-height:1.2; text-align:left; text-transform:uppercase; }
+    .tool-number { color:#42E8FF; margin-right:7px; }
+    .mode-controls { display:-webkit-flex; display:flex; }
+    .hud-button { min-width:38px; min-height:32px; margin-left:5px; padding:4px 8px; border:1px solid rgba(190,225,245,0.22); border-radius:10px; color:#A9C1CD; background:rgba(205,233,248,0.075); box-shadow:inset 0 1px 0 rgba(255,255,255,0.08); font:600 10px 'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; letter-spacing:0.04em; -webkit-transition:background-color .14s ease,border-color .14s ease,color .14s ease; transition:background-color .14s ease,border-color .14s ease,color .14s ease; }
+    .hud-button.selected { color:#D9F7FC; border-color:rgba(66,232,255,0.55); background:rgba(66,232,255,0.09); box-shadow:0 0 8px rgba(66,232,255,0.08); }
+    .hud-button:active { background:rgba(66,232,255,0.16); }
+    .piano-keyboard { position:relative; -webkit-flex:0 0 186px; flex:0 0 186px; height:186px; min-width:0; margin-top:9px; overflow:hidden; border:1px solid rgba(190,225,245,0.30); border-radius:12px; background:rgba(3,7,12,0.62); }
+    .white-keys { display:-webkit-flex; display:flex; width:100%; height:100%; }
+    .white-key { position:relative; -webkit-flex:1; flex:1; min-width:0; margin-left:2px; border:1px solid rgba(120,147,165,0.42); border-top:0; border-radius:0 0 5px 5px; color:#425563; background:linear-gradient(180deg,#D9EAF2,#AFC5D0); font:600 10px 'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; }
+    .white-key:first-child { margin-left:0; }
+    .white-key span { position:absolute; right:0; bottom:7px; left:0; text-align:center; }
+    .white-key.selected { color:#030508; background:linear-gradient(180deg,#42E8FF,#00D6B2); box-shadow:inset 0 0 10px rgba(3,5,8,0.15); }
+    .white-key.playing { background:linear-gradient(180deg,#FFFFFF,#42E8FF); }
+    .black-key { position:absolute; top:0; z-index:2; width:8.5%; height:61%; padding:0; border:1px solid rgba(120,147,165,0.32); border-top:0; border-radius:0 0 5px 5px; color:#7893A5; background:linear-gradient(180deg,#182431,#05080D 82%); box-shadow:0 4px 7px rgba(0,0,0,0.45); font:600 8px 'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; -webkit-transform:translateX(-50%); transform:translateX(-50%); }
+    .black-key.pc-cs { left:12.5%; } .black-key.pc-ds { left:25%; } .black-key.pc-fs { left:50%; } .black-key.pc-gs { left:62.5%; } .black-key.pc-as { left:75%; }
+    .black-key.selected { color:#030508; border-color:#42E8FF; background:linear-gradient(180deg,#42E8FF,#007E87); }
+    .black-key.playing { border-color:#D9F7FC; box-shadow:0 0 10px rgba(66,232,255,0.35); }
+    .piano-actions { display:-webkit-flex; display:flex; -webkit-align-items:center; align-items:center; -webkit-justify-content:flex-end; justify-content:flex-end; -webkit-flex:0 0 auto; flex:0 0 auto; margin-top:7px; }
+    .piano-actions .hud-button { min-height:30px; }
+    .piano-action-group { display:-webkit-flex; display:flex; }
+    .scale-result { -webkit-flex:1 1 0; flex:1 1 0; min-height:36px; overflow-y:auto; -webkit-overflow-scrolling:touch; margin-top:6px; padding:5px 7px; border:1px solid rgba(66,232,255,0.10); border-radius:7px; color:#9CB3C0; background:rgba(3,5,8,0.34); font-size:11px; line-height:1.25; }
+    .scale-result strong { color:#42E8FF; }
+    .scale-result .scale-candidate + .scale-candidate { margin-top:4px; padding-top:4px; border-top:1px solid rgba(66,232,255,0.08); }
+    .metro-signatures, .metro-sounds { display:-webkit-flex; display:flex; }
+    .metro-signatures .hud-button { min-width:32px; min-height:27px; margin-left:3px; padding:3px 5px; font-size:9px; }
+    .metro-bpm-row { display:-ms-grid; display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); -webkit-align-items:center; align-items:center; margin-top:auto; width:100%; }
+    .metro-adjust-group { display:-webkit-flex; display:flex; -webkit-align-items:center; align-items:center; }
+    .metro-adjust-group.left { -webkit-justify-content:flex-start; justify-content:flex-start; }
+    .metro-adjust-group.right { -webkit-justify-content:flex-end; justify-content:flex-end; }
+    .metro-adjust-group .hud-button { min-width:34px; min-height:34px; margin:0 2px; padding:3px 4px; font-size:10px; }
+    .metro-bpm-center { display:-webkit-flex; display:flex; -webkit-flex-direction:column; flex-direction:column; -webkit-align-items:center; align-items:center; min-width:94px; }
+    .metro-bpm-line { position:relative; display:block; width:100%; text-align:center; }
+    .metro-bpm-display { display:block; width:100%; color:#D9F7FC; font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; font-size:38px; line-height:1; font-weight:700; font-variant-numeric:tabular-nums; text-align:center; text-shadow:0 0 12px rgba(66,232,255,0.12); }
+    .metro-bpm-label { position:absolute; top:50%; left:calc(50% + 40px); margin:0; color:#7893A5; font:600 9px 'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; letter-spacing:0.08em; -webkit-transform:translateY(-50%); transform:translateY(-50%); }
+    .tap-tempo-display { position:relative; display:-webkit-flex; display:flex; -webkit-align-items:center; align-items:center; -webkit-flex:1 1 auto; flex:1 1 auto; min-width:0; min-height:48px; margin:0 10px; border:1px solid rgba(190,225,245,0.22); border-radius:10px; color:#D9F7FC; background:rgba(205,233,248,0.075); box-shadow:inset 0 1px 0 rgba(255,255,255,0.08); }
+    .tap-tempo-label { position:absolute; left:50%; color:#D9F7FC; font-size:10px; font-weight:600; letter-spacing:0.06em; white-space:nowrap; -webkit-transform:translateX(-50%); transform:translateX(-50%); pointer-events:none; }
+    .tap-tempo-edit { display:-webkit-flex; display:flex; -webkit-align-items:center; align-items:center; -webkit-justify-content:center; justify-content:center; width:38px; min-width:38px; height:38px; margin-left:auto; margin-right:4px; border:1px solid rgba(66,232,255,0.22); border-radius:10px; color:#42E8FF; background:rgba(66,232,255,0.07); }
+    .tap-tempo-edit svg { display:block; width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+    .tap-tempo-edit:active, .tap-tempo-edit:focus { border-color:rgba(66,232,255,0.62); background:rgba(66,232,255,0.16); outline:none; }
+    .metro-transport { display:-webkit-flex; display:flex; -webkit-align-items:center; align-items:center; -webkit-justify-content:space-between; justify-content:space-between; width:100%; margin-top:auto; }
+    .metro-icon-button { display:-webkit-flex; display:flex; -webkit-align-items:center; align-items:center; -webkit-justify-content:center; justify-content:center; width:48px; min-width:48px; min-height:44px; margin-left:0; border-radius:13px; }
+    .metro-icon-button svg { display:block; width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+    .metro-icon-button .play-fill { fill:currentColor; stroke:none; }
+    .metro-sounds { -webkit-justify-content:center; justify-content:center; margin-top:auto; }
+    .metro-sounds .hud-button { -webkit-flex:1; flex:1; min-width:0; min-height:34px; margin:0 3px; padding:4px 5px; border-radius:12px; font-size:9px; }
+    .metro-beats { display:-webkit-flex; display:flex; -webkit-justify-content:center; justify-content:center; margin-top:auto; margin-bottom:3px; }
+    .metro-beat { width:7px; height:7px; margin:0 5px; border:1px solid rgba(66,232,255,0.28); border-radius:50%; background:#101B28; }
+    .metro-beat.accent { border-color:rgba(0,214,178,0.46); }
+    .metro-beat.active { background:#42E8FF; border-color:#42E8FF; box-shadow:0 0 8px rgba(66,232,255,0.38); }
+    .metro-beat.accent.active { background:#00D6B2; border-color:#00D6B2; box-shadow:0 0 9px rgba(0,214,178,0.42); }
+    .timer-presets { display:-webkit-flex; display:flex; margin-top:9px; }
+    .preset-button { -webkit-flex:0 0 54px; flex:0 0 54px; min-width:0; min-height:33px; padding:4px 5px; border:1px solid rgba(190,225,245,0.22); border-radius:13px; color:#A9C1CD; background:rgba(205,233,248,0.075); font:600 10px 'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; letter-spacing:0.025em; white-space:nowrap; }
+    .preset-button + .preset-button { margin-left:7px; }
+    .preset-button.selected { color:#D9F7FC; border-color:rgba(66,232,255,0.58); background:rgba(66,232,255,0.08); box-shadow:0 0 9px rgba(66,232,255,0.08); }
+    .timer-display { width:100%; margin-top:9px; color:#D9F7FC; font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; font-size:38px; font-weight:400; letter-spacing:0.025em; line-height:1.1; font-variant-numeric:tabular-nums; text-align:center; text-shadow:0 0 14px rgba(66,232,255,0.12); }
+    .timer-display { cursor:pointer; -webkit-user-select:none; user-select:none; }
+    .timer-display.complete { color:#00D6B2; text-shadow:0 0 12px rgba(0,214,178,0.20); }
+    .timer-note { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); }
+    .timer-controls { display:-webkit-flex; display:flex; -webkit-align-items:center; align-items:center; margin-top:auto; padding-top:8px; }
+    .timer-button { display:-webkit-flex; display:flex; -webkit-align-items:center; align-items:center; -webkit-justify-content:center; justify-content:center; min-width:48px; min-height:48px; padding:7px; border:1px solid rgba(190,225,245,0.22); border-radius:12px; color:#B9D5DF; background:rgba(205,233,248,0.075); box-shadow:inset 0 1px 0 rgba(255,255,255,0.10); }
+    .timer-button + .timer-button { margin-left:7px; }
+    .timer-button:active, .preset-button:active { background:rgba(66,232,255,0.13); }
+    .timer-button:disabled { color:#7893A5; opacity:0.56; }
+    .timer-button svg { display:block; width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+    .timer-button.mute-button { margin-left:auto; }
+    .timer-button.mute-button.sound-enabled { color:#42E8FF; border-color:rgba(66,232,255,0.64); background:rgba(66,232,255,0.10); box-shadow:0 0 10px rgba(66,232,255,0.12); }
+    .timer-edit-overlay { display:none; position:fixed; top:0; right:0; bottom:0; left:0; z-index:90; -webkit-align-items:center; align-items:center; -webkit-justify-content:center; justify-content:center; background:rgba(3,5,8,0.66); }
+    .timer-edit-overlay.active { display:-webkit-flex; display:flex; }
+    .timer-picker { width:500px; max-width:calc(100vw - 28px); padding:19px 20px 17px; border:1px solid rgba(225,242,252,0.28); border-radius:25px; color:#D9EAF2; background:rgba(15,28,43,0.94); box-shadow:inset 0 1px 0 rgba(255,255,255,0.16),0 18px 55px rgba(0,0,0,0.48); }
+    @supports (-webkit-backdrop-filter:blur(1px)) { .timer-picker { background:rgba(23,34,50,0.80); -webkit-backdrop-filter:blur(22px) saturate(165%); backdrop-filter:blur(22px) saturate(165%); } }
+    .timer-picker-heading { color:#E7F3F8; font-size:14px; font-weight:700; letter-spacing:0.10em; text-align:center; }
+    .timer-wheel-labels { display:-webkit-flex; display:flex; margin-top:15px; color:#92A8B6; font-size:9px; font-weight:600; letter-spacing:0.12em; text-align:center; }
+    .timer-wheel-labels span { -webkit-flex:1; flex:1; }
+    .timer-wheels { display:-webkit-flex; display:flex; margin:5px -4px 0; }
+    .timer-wheel-window { position:relative; -webkit-flex:1; flex:1; min-width:0; height:198px; margin:0 4px; padding:77px 0; overflow-x:hidden; overflow-y:scroll; -webkit-overflow-scrolling:touch; scroll-snap-type:y mandatory; border:1px solid rgba(215,237,250,0.12); border-radius:16px; background:rgba(4,10,18,0.28); text-align:center; }
+    .timer-wheel-window::-webkit-scrollbar { display:none; }
+    .timer-wheel-window:before { content:""; position:absolute; top:77px; right:5px; left:5px; z-index:1; height:42px; pointer-events:none; border-top:1px solid rgba(66,232,255,0.40); border-bottom:1px solid rgba(66,232,255,0.40); border-radius:10px; background:rgba(66,232,255,0.075); }
+    .timer-wheel-window:after { content:""; position:absolute; top:0; right:0; bottom:0; left:0; z-index:2; pointer-events:none; background:linear-gradient(to bottom,rgba(9,17,27,0.66),transparent 35%,transparent 65%,rgba(9,17,27,0.66)); }
+    .timer-wheel-option { display:block; width:100%; height:44px; border:0; color:#A9BBC5; background:transparent; font:500 22px 'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; font-variant-numeric:tabular-nums; line-height:44px; text-align:center; scroll-snap-align:center; }
+    .timer-wheel-option.selected { color:#F1FBFF; font-weight:700; text-shadow:0 0 12px rgba(66,232,255,0.26); }
+    .timer-picker-error { min-height:18px; margin-top:5px; color:#FFBFAE; font-size:11px; text-align:center; }
+    .timer-picker-actions { display:-webkit-flex; display:flex; -webkit-justify-content:flex-end; justify-content:flex-end; margin-top:5px; }
+    .timer-picker-actions .hud-button { min-width:82px; min-height:40px; margin-left:8px; border-radius:13px; }
+    .tap-tempo-overlay { display:none; position:fixed; top:0; right:0; bottom:0; left:0; z-index:95; -webkit-align-items:center; align-items:center; -webkit-justify-content:center; justify-content:center; padding:12px; background:rgba(3,5,8,0.76); }
+    .tap-tempo-overlay.active { display:-webkit-flex; display:flex; }
+    .tap-tempo-dialog { width:480px; max-width:calc(100vw - 28px); max-height:calc(100vh - 24px); overflow:auto; padding:20px 24px 18px; border:1px solid rgba(225,242,252,0.28); border-radius:25px; color:#D9EAF2; background:rgba(15,28,43,0.96); box-shadow:inset 0 1px 0 rgba(255,255,255,0.16),0 18px 55px rgba(0,0,0,0.48); text-align:center; }
+    @supports (-webkit-backdrop-filter:blur(1px)) { .tap-tempo-dialog { background:rgba(23,34,50,0.84); -webkit-backdrop-filter:blur(22px) saturate(165%); backdrop-filter:blur(22px) saturate(165%); } }
+    .tap-tempo-heading { color:#D9F7FC; font-size:16px; font-weight:700; letter-spacing:0.14em; }
+    .tap-tempo-instruction { margin-top:7px; color:#A9C1CD; font-size:12px; line-height:1.4; }
+    .tap-tempo-result { margin-top:14px; color:#42E8FF; font-size:38px; font-weight:700; font-variant-numeric:tabular-nums; text-shadow:0 0 12px rgba(66,232,255,0.15); }
+    .tap-tempo-status { min-height:17px; margin-top:2px; color:#7893A5; font-size:10px; }
+    .tap-tempo-tap { display:block; width:164px; height:164px; margin:12px auto 0; border:1px solid rgba(66,232,255,0.48); border-radius:50%; color:#D9F7FC; background:radial-gradient(circle at 35% 28%,rgba(66,232,255,0.18),rgba(16,27,40,0.88) 68%); box-shadow:inset 0 1px 0 rgba(255,255,255,0.12),0 0 22px rgba(66,232,255,0.09); font:700 14px 'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; letter-spacing:0.12em; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; -ms-touch-action:none; touch-action:none; }
+    .tap-tempo-tap:active { border-color:rgba(66,232,255,0.88); background:radial-gradient(circle at 35% 28%,rgba(66,232,255,0.30),rgba(16,27,40,0.92) 68%); box-shadow:inset 0 0 14px rgba(66,232,255,0.13),0 0 25px rgba(66,232,255,0.16); }
+    .tap-tempo-actions { display:-webkit-flex; display:flex; -webkit-align-items:center; align-items:center; -webkit-justify-content:space-between; justify-content:space-between; margin-top:15px; }
+    .tap-tempo-actions .hud-button { min-width:82px; min-height:40px; border-radius:13px; }
+    .tap-tempo-actions .apply-button { margin-left:auto; }
+    .tap-tempo-actions .hud-button:disabled { opacity:0.42; }
+    .calendar-warning { -webkit-flex:0 0 auto; flex:0 0 auto; margin-bottom:7px; color:#E7CC8C; font-size:11px; line-height:1.35; }
+    .section-heading { -webkit-flex:0 0 auto; flex:0 0 auto; border-bottom:1px solid rgba(66,232,255,0.12); padding-bottom:8px; margin-bottom:11px; }
+    .calendar-sources { display:-webkit-flex; display:flex; -webkit-flex:1; flex:1; -webkit-flex-direction:column; flex-direction:column; min-height:0; }
+    .calendar-source { display:-webkit-flex; display:flex; -webkit-flex:1 1 0; flex:1 1 0; -webkit-flex-direction:column; flex-direction:column; min-height:0; overflow:hidden; }
+    .calendar-sources[data-profile="personal"] .calendar-source-google { display:none; }
+    .calendar-sources[data-profile="personal"] .calendar-source-apple { -webkit-flex:1 1 0; flex:1 1 0; }
+    .calendar-source + .calendar-source { position:relative; }
+    .calendar-source + .calendar-source:before { content:""; position:absolute; top:0; right:0; left:0; height:1px; background:rgba(66,232,255,0.12); }
+    .calendar-source + .calendar-source .calendar-source-header { margin-top:8px; }
+    .calendar-source-header { display:-webkit-flex; display:flex; -webkit-align-items:center; align-items:center; -webkit-justify-content:space-between; justify-content:space-between; -webkit-flex:0 0 auto; flex:0 0 auto; min-height:30px; margin-bottom:5px; }
+    .calendar-source-title { color:#42E8FF; font-size:10px; font-weight:700; letter-spacing:0.14em; }
+    .calendar-refresh { min-width:42px; min-height:32px; padding:4px 8px; border:1px solid rgba(190,225,245,0.22); border-radius:10px; color:#B7D3DF; background:rgba(205,233,248,0.075); box-shadow:inset 0 1px 0 rgba(255,255,255,0.10); font:600 10px 'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; letter-spacing:0.025em; }
+    .calendar-refresh { display:-webkit-inline-flex; display:inline-flex; -webkit-align-items:center; align-items:center; -webkit-justify-content:center; justify-content:center; color:#B7D3DF; }
+    .calendar-refresh svg { display:block; width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+    .calendar-refresh:active, .calendar-refresh:focus { color:#42E8FF; border-color:rgba(66,232,255,0.58); background:rgba(91,228,255,0.16); outline:none; }
+    .weather-main { display:-webkit-flex; display:flex; -webkit-align-items:center; align-items:center; }
+    .weather-icon { width:72px; margin-right:16px; color:#80E9F7; font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif; font-size:54px; line-height:1; text-align:center; text-shadow:0 0 18px rgba(91,228,255,0.20); }
+    .weather-credit { margin-top:auto; color:#7894A2; font-size:9px; letter-spacing:0.08em; text-align:right; }
+    .temp-wrap { position:relative; display:inline-block; line-height:1; margin-top:2px; }
+    .temp-real { color:#DDF6FF; font-size:66px; font-weight:500; letter-spacing:-0.04em; }
+    .temp-real sup { font-size:19px; vertical-align:super; opacity:0.75; }
+    .w-desc { margin-top:6px; color:#94B6C6; font-size:13px; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; }
+    .w-meta { margin-top:8px; color:#A9C2D1; font-size:12px; line-height:1.6; }
+    .w-meta b { color:#E2F7FF; font-weight:600; }
+    .ev-list { display:-ms-grid; display:grid; -webkit-flex:1 1 auto; flex:1 1 auto; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); grid-auto-rows:minmax(70px,auto); grid-auto-flow:row; grid-gap:6px; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; min-height:0; padding-right:4px; }
+    .ev + .ev { margin-top:0; }
+    .ev { display:-webkit-flex; display:flex; -webkit-flex-direction:column; flex-direction:column; min-width:0; min-height:0; overflow:hidden; padding:8px 10px; border:1px solid rgba(66,232,255,0.10); border-radius:10px; background-color:rgba(3,5,8,0.40); }
+    .ev-meta { display:-webkit-flex; display:flex; -webkit-flex-direction:row; flex-direction:row; -webkit-align-items:center; align-items:center; min-width:0; }
+    .ev-meta > * + * { margin-left:9px; }
+    .ev-date { color:#42E8FF; font-size:11px; font-weight:700; -webkit-flex-shrink:0; flex-shrink:0; min-width:75px; }
+    .ev-time { color:#9AB4C3; font-size:11px; -webkit-flex-shrink:0; flex-shrink:0; }
+    .ev-cal { color:#7F9BAA; font-size:9px; letter-spacing:0.04em; margin-left:auto; -webkit-flex-shrink:1; flex-shrink:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+    .ev-title { max-height:2.6em; overflow:hidden; color:#E3F3F8; font-size:13px; font-weight:600; line-height:1.3; word-break:break-word; margin-top:4px; }
+    .msg { color:#A5C0CC; font-size:13px; letter-spacing:0.04em; text-transform:uppercase; }
+    #pass-overlay { position:absolute; top:0; right:0; bottom:0; left:0; z-index:100; display:none; -webkit-align-items:center; align-items:center; -webkit-justify-content:center; justify-content:center; -webkit-flex-direction:column; flex-direction:column; background:rgba(5,10,18,0.97); }
+    #pass-label, #pass-err { color:#A9C2D1; font-size:14px; letter-spacing:0.1em; margin-bottom:12px; }
+    #pass-input { width:260px; max-width:80%; padding:10px 14px; border:1px solid #78B9D1; border-radius:8px; color:#EAF5FB; background:rgba(255,255,255,0.04); font-size:18px; text-align:center; outline:none; margin-bottom:12px; }
+    #pass-btn { padding:9px 26px; border:1px solid #78B9D1; border-radius:8px; color:#DDF6FF; cursor:pointer; letter-spacing:0.1em; margin-bottom:12px; }
+    @media screen and (orientation:landscape) and (max-width:1200px) and (max-height:850px) {
+      .header { height:74px; padding:0 15px; }
+      .header-time { font-size:24px; }
+      .header-date, .header-weather-condition { font-size:10px; }
+      .header-weather-icon { font-size:22px; }
+      .header-weather-temp { font-size:20px; }
+      .columns { top:74px; padding:10px; grid-gap:10px; }
+      .left-column, .right-column { grid-row-gap:10px; }
+      .glass-card { padding:10px 11px; border-radius:23px; }
+      .tool-title, .section-heading { font-size:11px; letter-spacing:0.09em; }
+      .tool-header { min-height:23px; }
+      .hud-button { min-height:32px; padding:3px 6px; font-size:9px; }
+      .piano-keyboard { -webkit-flex-basis:180px; flex-basis:180px; height:180px; }
+      .piano-actions .hud-button { min-height:30px; }
+      .scale-result { font-size:10px; }
+      .metro-signatures .hud-button { min-width:30px; min-height:31px; margin-left:2px; padding:2px 4px; font-size:9px; }
+      .metro-bpm-row { margin-top:auto; }
+      .metro-bpm-display { font-size:38px; }
+      .metro-adjust-group .hud-button { min-width:34px; min-height:34px; margin:0 2px; padding:3px; }
+      .metro-transport { margin-top:auto; }
+      .metro-transport .metro-icon-button { min-width:48px; min-height:44px; }
+      .metro-sounds { margin-top:auto; }
+      .metro-sounds .hud-button { min-width:78px; min-height:34px; margin:0 2px; padding:2px 4px; font-size:8px; }
+      .metro-beats { margin-top:auto; }
+      .timer-display { font-size:34px; }
+      .ev { padding:7px 9px; }
+      .ev + .ev { margin-top:6px; }
+      .ev-date, .ev-time { font-size:10px; }
+      .ev-cal { font-size:8px; }
+      .ev-title { font-size:12px; }
+      .calendar-source-title { font-size:9px; }
+    }
+    @media screen and (orientation:landscape) and (max-width:850px) {
+      .watch { width:100%; height:100vh; margin:0; border-radius:0; }
+      .header { height:64px; padding:0 10px; }
+      .brand-logo-frame { width:30px; height:30px; -webkit-flex-basis:30px; flex-basis:30px; }
+      .brand-wordmark { font-size:13px; }
+      .brand-subtitle { font-size:7px; }
+      .header-time { font-size:18px; }
+      .header-date, .header-weather-condition { font-size:8px; letter-spacing:0.03em; }
+      .header-weather-icon { font-size:18px; margin-right:4px; }
+      .header-weather-temp { font-size:17px; }
+      .columns { top:64px; padding:8px; grid-gap:8px; }
+      .left-column, .right-column { grid-row-gap:8px; }
+      .glass-card { padding:8px 9px; border-radius:20px; }
+      .tool-title, .section-heading { font-size:8px; letter-spacing:0.09em; }
+      .hud-button { min-width:32px; min-height:30px; margin-left:3px; padding:2px 4px; font-size:8px; }
+      .piano-keyboard { -webkit-flex-basis:138px; flex-basis:138px; height:138px; }
+      .metro-signatures .hud-button { min-width:25px; min-height:28px; margin-left:1px; padding:2px; font-size:8px; }
+      .metro-bpm-display { font-size:32px; }
+      .metro-adjust-group .hud-button { min-width:29px; min-height:29px; margin:0 1px; padding:2px; font-size:7px; }
+      .metro-transport .metro-icon-button { min-width:42px; min-height:38px; }
+      .metro-transport .tap-tempo-display { min-height:38px; margin-right:6px; margin-left:6px; }
+      .metro-transport .tap-tempo-edit { width:32px; min-width:32px; height:32px; }
+      .metro-sounds .hud-button { min-width:58px; min-height:31px; margin:0 1px; font-size:7px; }
+      .timer-display { font-size:29px; }
+      .preset-button { min-height:34px; font-size:8px; }
+      .timer-button { min-width:40px; min-height:40px; padding:5px; }
+      .ev-date, .ev-time { font-size:8px; }
+      .ev-date { min-width:57px; }
+      .ev-cal { font-size:7px; }
+      .ev-title, .msg { font-size:9px; }
+      .ev { padding:5px 6px; }
+      .ev-meta > * + * { margin-left:5px; }
+      .calendar-source-title { font-size:8px; }
+      .calendar-refresh { min-height:28px; font-size:8px; }
+    }
+  </style>
+</head>
+<body>
+<div class="watch" id="watch">
+  <div class="header">
+    <div class="brand-lockup">
+      <picture class="brand-logo-frame">
+        <img class="brand-logo" src="assets/gmg-logo-white.png" alt="GMG logo">
+      </picture>
+      <span class="brand-copy"><span class="brand-wordmark">goodmusicguy</span><span class="brand-subtitle">PERSONAL COMMAND CENTRE</span></span>
+    </div>
+    <div class="header-weather" id="header-weather" aria-label="Current Bengaluru weather">
+      <div class="header-weather-main"><span class="header-weather-icon" id="weather-icon" role="img" aria-label="Weather loading">◌</span><span class="header-weather-temp" id="weather-temperature">--°C</span></div>
+      <div class="header-weather-condition" id="weather-condition">WEATHER LOADING</div>
+    </div>
+    <div class="header-clock" aria-label="Bengaluru local time and date">
+      <div class="header-time" id="clock-time">--:--:--</div>
+      <div class="header-date" id="date-full">--</div>
+    </div>
+  </div>
+  <div class="columns">
+    <div class="left-column">
+      <section class="glass-card piano-card" aria-label="GMG Pocket Piano">
+        <div class="tool-header">
+          <div class="tool-title"><span class="tool-number">01</span>GMG POCKET PIANO</div>
+          <div class="mode-controls piano-mode-controls" aria-label="Piano mode">
+            <span class="audio-state" id="audio-state" aria-live="polite">AUDIO LOCKED</span>
+            <button class="hud-button audio-enable" id="audio-enable" type="button" onclick="enableMusicAudio()" title="Enable shared piano and metronome audio">ENABLE AUDIO</button>
+            <button class="hud-button selected" id="piano-mode-free" type="button" onclick="setPianoMode('free')" aria-pressed="true" title="Play piano notes">FREE</button>
+            <button class="hud-button" id="piano-mode-scale" type="button" onclick="setPianoMode('scale')" aria-pressed="false" title="Select notes to identify scales">SCALE</button>
+          </div>
+        </div>
+        <div class="piano-keyboard" role="group" aria-label="One octave piano keyboard, C4 to C5">
+          <div class="white-keys">
+            <button class="piano-key white-key" type="button" data-midi="60" data-pc="0" aria-label="C4"><span>C4</span></button>
+            <button class="piano-key white-key" type="button" data-midi="62" data-pc="2" aria-label="D4"><span>D4</span></button>
+            <button class="piano-key white-key" type="button" data-midi="64" data-pc="4" aria-label="E4"><span>E4</span></button>
+            <button class="piano-key white-key" type="button" data-midi="65" data-pc="5" aria-label="F4"><span>F4</span></button>
+            <button class="piano-key white-key" type="button" data-midi="67" data-pc="7" aria-label="G4"><span>G4</span></button>
+            <button class="piano-key white-key" type="button" data-midi="69" data-pc="9" aria-label="A4"><span>A4</span></button>
+            <button class="piano-key white-key" type="button" data-midi="71" data-pc="11" aria-label="B4"><span>B4</span></button>
+            <button class="piano-key white-key" type="button" data-midi="72" data-pc="0" aria-label="C5"><span>C5</span></button>
+          </div>
+          <button class="piano-key black-key pc-cs" type="button" data-midi="61" data-pc="1" aria-label="C sharp 4">C♯</button>
+          <button class="piano-key black-key pc-ds" type="button" data-midi="63" data-pc="3" aria-label="D sharp 4">D♯</button>
+          <button class="piano-key black-key pc-fs" type="button" data-midi="66" data-pc="6" aria-label="F sharp 4">F♯</button>
+          <button class="piano-key black-key pc-gs" type="button" data-midi="68" data-pc="8" aria-label="G sharp 4">G♯</button>
+          <button class="piano-key black-key pc-as" type="button" data-midi="70" data-pc="10" aria-label="A sharp 4">A♯</button>
+        </div>
+        <div class="piano-actions">
+          <div class="piano-action-group">
+            <button class="hud-button" type="button" onclick="clearScaleSelection()" title="Clear selected scale notes">CLEAR</button>
+            <button class="hud-button" type="button" onclick="findScales()" title="Find scales matching selected notes">FIND SCALE</button>
+          </div>
+        </div>
+        <div class="scale-result" id="scale-result" aria-live="polite">FREE MODE · TAP KEYS TO PLAY</div>
+      </section>
+
+      <section class="glass-card timer-card" aria-label="GMG Session Timer">
+        <div class="section-heading"><span class="tool-number">03</span>GMG SESSION TIMER</div>
+        <div class="timer-presets" aria-label="Choose a timer duration">
+          <button class="preset-button selected" type="button" data-seconds="900" onclick="selectTimerPreset(this)" aria-label="15 minutes">15M</button>
+          <button class="preset-button" type="button" data-seconds="1800" onclick="selectTimerPreset(this)" aria-label="30 minutes">30M</button>
+          <button class="preset-button" type="button" data-seconds="3600" onclick="selectTimerPreset(this)" aria-label="1 hour">1H</button>
+          <button class="preset-button" type="button" data-seconds="7200" onclick="selectTimerPreset(this)" aria-label="2 hours">2H</button>
+        </div>
+        <div class="timer-display" id="timer-display" role="button" tabindex="0" aria-label="Session countdown. Double-tap to edit time." title="Double-tap to edit timer">00:15:00</div>
+        <div class="timer-note" id="timer-note" aria-live="polite">15 minute session selected.</div>
+        <div class="timer-controls">
+          <button class="timer-button" id="timer-start" type="button" onclick="startSessionTimer()" aria-label="Start timer" title="Start timer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"></path></svg></button>
+          <button class="timer-button" id="timer-resume" type="button" onclick="startSessionTimer()" aria-label="Resume timer" title="Resume timer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"></path></svg></button>
+          <button class="timer-button" id="timer-pause" type="button" onclick="pauseSessionTimer()" aria-label="Pause timer" title="Pause timer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14M16 5v14"></path></svg></button>
+          <button class="timer-button" id="timer-reset" type="button" onclick="resetSessionTimer()" aria-label="Reset timer" title="Reset timer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 7v5h-5M19 12a7 7 0 1 1-2-5l3 5"></path></svg></button>
+          <button class="timer-button mute-button" id="timer-mute" type="button" onclick="toggleTimerMute()" aria-label="Sound off. Turn sound on" title="Sound off. Turn sound on" aria-pressed="false"></button>
+        </div>
+      </section>
+    </div>
+    <div class="right-column">
+      <section class="glass-card metro-card" aria-label="GMG Metronome">
+        <div class="tool-header">
+          <div class="tool-title"><span class="tool-number">02</span>GMG METRONOME</div>
+          <div class="metro-signatures" role="group" aria-label="Time signature">
+            <button class="hud-button" type="button" data-beats="2" onclick="setMetronomeBeats(2,this)" aria-label="2 over 4">2/4</button>
+            <button class="hud-button" type="button" data-beats="3" onclick="setMetronomeBeats(3,this)" aria-label="3 over 4">3/4</button>
+            <button class="hud-button selected" type="button" data-beats="4" onclick="setMetronomeBeats(4,this)" aria-label="4 over 4" aria-pressed="true">4/4</button>
+            <button class="hud-button" type="button" data-beats="6" onclick="setMetronomeBeats(6,this)" aria-label="6 over 8">6/8</button>
+          </div>
+        </div>
+        <div class="metro-bpm-row">
+          <div class="metro-adjust-group left" aria-label="Decrease tempo">
+            <button class="hud-button" type="button" onclick="adjustBpm(-10)" aria-label="Decrease BPM by ten" title="Decrease by 10 BPM">−10</button>
+            <button class="hud-button" type="button" onclick="adjustBpm(-5)" aria-label="Decrease BPM by five" title="Decrease by 5 BPM">−5</button>
+            <button class="hud-button" type="button" onclick="adjustBpm(-1)" aria-label="Decrease BPM by one" title="Decrease by 1 BPM">−1</button>
+          </div>
+          <div class="metro-bpm-center">
+            <div class="metro-bpm-line"><span class="metro-bpm-display" id="metro-bpm">120</span><span class="metro-bpm-label">BPM</span></div>
+          </div>
+          <div class="metro-adjust-group right" aria-label="Increase tempo">
+            <button class="hud-button" type="button" onclick="adjustBpm(1)" aria-label="Increase BPM by one" title="Increase by 1 BPM">+1</button>
+            <button class="hud-button" type="button" onclick="adjustBpm(5)" aria-label="Increase BPM by five" title="Increase by 5 BPM">+5</button>
+            <button class="hud-button" type="button" onclick="adjustBpm(10)" aria-label="Increase BPM by ten" title="Increase by 10 BPM">+10</button>
+          </div>
+        </div>
+        <div class="metro-transport">
+          <button class="hud-button metro-icon-button" id="metro-play" type="button" onclick="toggleMetronome()" aria-label="Start metronome" title="Start metronome"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="play-fill" d="M7 4.8c0-.7.8-1.1 1.4-.7l12 7.2c.6.3.6 1.1 0 1.5l-12 7.2c-.6.4-1.4 0-1.4-.7z"></path></svg></button>
+          <div class="tap-tempo-display" aria-label="Tap Tempo settings">
+            <span class="tap-tempo-label">TAP TEMPO</span>
+            <button class="tap-tempo-edit" id="tap-tempo-edit" type="button" onclick="openTapTempo()" aria-label="Edit Tap Tempo" title="Open Tap Tempo dialog"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 20 9-9-8-8-9 9-1 9 9-1z"></path><path d="m14 5 5 5"></path></svg></button>
+          </div>
+          <button class="hud-button metro-icon-button" id="metro-sound" type="button" onclick="toggleMetronomeSound()" aria-label="Turn metronome sound off" title="Metronome sound on" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"></path><path d="M16 9a5 5 0 0 1 0 6m2.5-9a9 9 0 0 1 0 12"></path></svg></button>
+        </div>
+        <div class="metro-beats" id="metro-beats" aria-label="Beat indicator"><span class="metro-beat accent"></span><span class="metro-beat"></span><span class="metro-beat"></span><span class="metro-beat"></span><span class="metro-beat"></span><span class="metro-beat"></span></div>
+        <div class="metro-sounds" role="group" aria-label="Metronome sound">
+          <button class="hud-button selected" type="button" data-sound="digital" onclick="selectMetronomeSound(this)" aria-pressed="true">DIGITAL</button>
+          <button class="hud-button" type="button" data-sound="soft" onclick="selectMetronomeSound(this)" aria-pressed="false">SOFT TICK</button>
+          <button class="hud-button" type="button" data-sound="woodblock" onclick="selectMetronomeSound(this)" aria-pressed="false">WOODBLOCK</button>
+        </div>
+      </section>
+
+      <section class="glass-card calendar-card" aria-label="Upcoming calendar events">
+        <div class="section-heading"><span class="tool-number">04</span>APPLE CALENDAR · 7 DAYS</div>
+          <div class="calendar-sources" data-profile="personal">
+            <section class="calendar-source calendar-source-apple" aria-label="Apple Calendar events">
+              <div class="calendar-source-header"><span class="calendar-source-title">APPLE CALENDAR</span><button class="calendar-refresh" type="button" onclick="fetchAppleAgenda()" aria-label="Refresh Apple Calendar" title="Refresh Apple Calendar"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 7v5h-5M4 17v-5h5M5.64 5.64A8 8 0 0 1 19 8l1 4M4 12l1 4a8 8 0 0 0 13.36 2.36"></path></svg></button></div>
+              <div class="calendar-warning" id="apple-calendar-warning" aria-live="polite" style="display:none"></div>
+              <div class="ev-list" id="apple-agenda-list"><div class="msg">LOADING_</div></div>
+            </section>
+            <section class="calendar-source calendar-source-google" aria-label="Google Calendar events">
+              <div class="calendar-source-header"><span class="calendar-source-title">GOOGLE CALENDAR</span><button class="calendar-refresh" type="button" onclick="fetchAgenda()" aria-label="Refresh Google Calendar">REFRESH</button></div>
+              <div class="ev-list" id="google-agenda-list"><div class="msg">LOADING_</div></div>
+            </section>
+          </div>
+      </section>
+    </div>
+  </div>
+  <div class="timer-edit-overlay" id="timer-edit-overlay" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Edit session timer">
+    <div class="timer-picker">
+      <div class="timer-picker-heading">SET SESSION DURATION</div>
+      <div class="timer-wheel-labels"><span>HOURS</span><span>MINUTES</span><span>SECONDS</span></div>
+      <div class="timer-wheels">
+        <div class="timer-wheel-window" id="wheel-hours" role="listbox" aria-label="Hours" tabindex="0"></div>
+        <div class="timer-wheel-window" id="wheel-minutes" role="listbox" aria-label="Minutes" tabindex="0"></div>
+        <div class="timer-wheel-window" id="wheel-seconds" role="listbox" aria-label="Seconds" tabindex="0"></div>
+      </div>
+      <div class="timer-picker-error" id="timer-picker-error" aria-live="polite"></div>
+      <div class="timer-picker-actions">
+        <button class="hud-button" id="timer-edit-cancel" type="button" onclick="closeTimerPicker(false)">CANCEL</button>
+        <button class="hud-button selected" id="timer-edit-save" type="button" onclick="closeTimerPicker(true)">SAVE</button>
+      </div>
+    </div>
+  </div>
+  <div class="tap-tempo-overlay" id="tap-tempo-overlay" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Tap Tempo">
+    <div class="tap-tempo-dialog">
+      <div class="tap-tempo-heading">TAP TEMPO</div>
+      <div class="tap-tempo-instruction">Tap the button repeatedly at your desired tempo</div>
+      <div class="tap-tempo-result" id="tap-tempo-result" aria-live="polite">-- BPM</div>
+      <div class="tap-tempo-status" id="tap-tempo-status" aria-live="polite">TAP AT LEAST THREE TIMES</div>
+      <button class="tap-tempo-tap" id="tap-tempo-tap" type="button" aria-label="Tap repeatedly to calculate tempo">TAP</button>
+      <div class="tap-tempo-actions">
+        <button class="hud-button" id="tap-tempo-cancel" type="button" onclick="closeTapTempo()">CANCEL</button>
+        <button class="hud-button" id="tap-tempo-reset" type="button" onclick="resetTapTempo()">RESET</button>
+        <button class="hud-button selected apply-button" id="tap-tempo-apply" type="button" onclick="applyTapTempo()" disabled>APPLY</button>
+      </div>
+    </div>
+  </div>
+  <div id="pass-overlay">
+    <div id="pass-label">ENTER PASSWORD</div>
+    <input id="pass-input" type="password" autocomplete="off" onkeydown="if(event.keyCode===13)submitPass();">
+    <div id="pass-btn" onclick="submitPass()">OK</div>
+    <div id="pass-err"></div>
+  </div>
+</div>
+<script>
+  var LAT=12.9716, LON=77.5946;
+  var DAYS=['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
+  var MONTHS=['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
+  var WMO={0:'CLEAR',1:'MOSTLY CLEAR',2:'PARTLY CLOUDY',3:'OVERCAST',45:'FOG',48:'FREEZING FOG',51:'DRIZZLE',53:'DRIZZLE',55:'HEAVY DRIZZLE',61:'RAIN',63:'RAIN',65:'HEAVY RAIN',71:'SNOW',73:'SNOW',75:'HEAVY SNOW',80:'SHOWERS',81:'SHOWERS',82:'HEAVY SHOWERS',85:'SNOWFALL',95:'THUNDERSTORM',96:'HAIL',99:'HAIL'};
+  var WEATHER_ICONS={0:'☀',1:'🌤',2:'⛅',3:'☁',45:'≋',48:'≋',51:'☂',53:'☂',55:'☂',61:'☂',63:'☂',65:'☂',71:'❄',73:'❄',75:'❄',80:'☂',81:'☂',82:'☂',85:'❄',95:'⚡',96:'⚡',99:'⚡'};
+
+  var timerState={preset:900,remaining:900,running:false,endAt:0,complete:false,muted:true};
+  var timerStorageKey='gmg-session-timer', timerWheelState={hours:0,minutes:0,seconds:0}, timerWheelTimers={hours:0,minutes:0,seconds:0}, timerLastTap=0;
+  var NOTE_NAMES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+  var SCALE_TYPES=[
+    {name:'Major (Ionian)',steps:[0,2,4,5,7,9,11]},
+    {name:'Natural Minor (Aeolian)',steps:[0,2,3,5,7,8,10]},
+    {name:'Harmonic Minor',steps:[0,2,3,5,7,8,11]},
+    {name:'Melodic Minor',steps:[0,2,3,5,7,9,11]},
+    {name:'Major Pentatonic',steps:[0,2,4,7,9]},
+    {name:'Minor Pentatonic',steps:[0,3,5,7,10]},
+    {name:'Blues',steps:[0,3,5,6,7,10]},
+    {name:'Dorian',steps:[0,2,3,5,7,9,10]},
+    {name:'Phrygian',steps:[0,1,3,5,7,8,10]},
+    {name:'Lydian',steps:[0,2,4,6,7,9,11]},
+    {name:'Mixolydian',steps:[0,2,4,5,7,9,10]},
+    {name:'Locrian',steps:[0,1,3,5,6,8,10]}
+  ];
+  var pianoMode='free', pianoSelected=[], pianoVoices=[], musicAudio=null, musicMasterGain=null;
+  var musicUnlocking=false, musicUnlockCallbacks=[], audioReadyTonePlayed=false, pianoIgnoreClickUntil=0, pianoIgnoreMouseUntil=0;
+  var metroState={bpm:120,beats:4,sound:'digital',soundOn:true,playing:false,starting:false,nextBeatTime:0,nextBeat:0,activeBeat:-1,interval:0,visualTimer:0,voices:[]};
+  var tapTempoTimes=[],tapTempoCandidate=null,tapTempoLastTouch=0;
+
+  function pad(n) { return n<10?'0'+n:''+n; }
+  function bengaluruNow() {
+    // India uses a fixed UTC+05:30 offset and does not observe daylight saving time.
+    return new Date(new Date().getTime()+19800000);
+  }
+  function updateClock() {
+    var now=bengaluruNow();
+    document.getElementById('clock-time').textContent=pad(now.getUTCHours())+':'+pad(now.getUTCMinutes())+':'+pad(now.getUTCSeconds());
+    document.getElementById('date-full').textContent=DAYS[now.getUTCDay()].slice(0,3)+' · '+pad(now.getUTCDate())+' '+MONTHS[now.getUTCMonth()].slice(0,3)+' '+now.getUTCFullYear();
+  }
+
+  function weatherTitle(text) {
+    return String(text).toLowerCase().replace(/\b[a-z]/g,function(letter){return letter.toUpperCase();});
+  }
+
+  function fetchWeather() {
+    var xhr=new XMLHttpRequest();
+    xhr.open('GET','/api/weather?lat='+LAT+'&lon='+LON,true);
+    xhr.timeout=15000;
+    xhr.onreadystatechange=function(){
+      if(xhr.readyState!==4) return;
+      if(xhr.status===200){
+        try{
+          var d=JSON.parse(xhr.responseText),cw=d.current;
+          if(!cw||cw.temperature_2m===undefined||cw.weather_code===undefined) throw new Error('Weather fields missing');
+          var temp=Math.round(cw.temperature_2m);
+          var description=WMO[cw.weather_code]||'CONDITION UNAVAILABLE';
+          var icon=WEATHER_ICONS[cw.weather_code]||'◌';
+          document.getElementById('weather-icon').textContent=icon;
+          document.getElementById('weather-icon').setAttribute('aria-label',weatherTitle(description));
+          document.getElementById('weather-temperature').textContent=temp+'°C';
+          document.getElementById('weather-condition').textContent=weatherTitle(description);
+        }catch(e){showWeatherMessage('WEATHER DATA UNAVAILABLE');}
+      }else if(xhr.status===0){showWeatherMessage('WEATHER CONNECTION ERROR');}
+      else if(xhr.status===404){showWeatherMessage('WEATHER API ROUTE UNAVAILABLE');}
+      else if(xhr.status>=500){showWeatherMessage('WEATHER SERVICE ERROR ('+xhr.status+')');}
+      else{showWeatherMessage('WEATHER REQUEST REJECTED ('+xhr.status+')');}
+    };
+    xhr.onerror=function(){showWeatherMessage('WEATHER CONNECTION ERROR');};
+    xhr.ontimeout=function(){showWeatherMessage('WEATHER REQUEST TIMED OUT');};
+    xhr.send();
+  }
+  function showWeatherMessage(message) {
+    document.getElementById('weather-icon').textContent='—';
+    document.getElementById('weather-icon').setAttribute('aria-label',message);
+    document.getElementById('weather-temperature').textContent='--°C';
+    document.getElementById('weather-condition').textContent=message;
+  }
+
+  function setPianoMode(mode) {
+    pianoMode=mode==='scale'?'scale':'free';
+    document.getElementById('piano-mode-free').className=pianoMode==='free'?'hud-button selected':'hud-button';
+    document.getElementById('piano-mode-scale').className=pianoMode==='scale'?'hud-button selected':'hud-button';
+    document.getElementById('piano-mode-free').setAttribute('aria-pressed',pianoMode==='free'?'true':'false');
+    document.getElementById('piano-mode-scale').setAttribute('aria-pressed',pianoMode==='scale'?'true':'false');
+    renderPianoSelection();
+    if(pianoMode==='free') document.getElementById('scale-result').textContent='FREE MODE · TAP KEYS TO PLAY';
+    else updatePianoSelectionMessage();
+  }
+
+  function handlePianoKey(midi,pitchClass,key) {
+    if(pianoMode==='scale') {
+      var index=pianoSelected.indexOf(pitchClass);
+      if(index<0) pianoSelected.push(pitchClass);
+      else pianoSelected.splice(index,1);
+      renderPianoSelection();
+      updatePianoSelectionMessage();
+      return;
+    }
+  }
+
+  function renderPianoSelection() {
+    var keys=document.querySelectorAll('.piano-key'),i,pc,selected;
+    for(i=0;i<keys.length;i++) {
+      pc=parseInt(keys[i].getAttribute('data-pc'),10);
+      selected=pianoMode==='scale'&&pianoSelected.indexOf(pc)>=0;
+      keys[i].className=keys[i].className.replace(/\sselected/g,'').replace(/\splaying/g,'');
+      if(selected) keys[i].className+=' selected';
+    }
+  }
+
+  function updatePianoSelectionMessage() {
+    var ordered=pianoSelected.slice(0).sort(function(a,b){return a-b;}),names=[],i;
+    for(i=0;i<ordered.length;i++) names.push(NOTE_NAMES[ordered[i]]);
+    if(!names.length) document.getElementById('scale-result').textContent='SCALE MODE · SELECT NOTES, THEN FIND SCALE';
+    else document.getElementById('scale-result').innerHTML='SELECTED PITCH CLASSES · <strong>'+names.join(' · ')+'</strong><br>TAP FIND SCALE TO SEE POSSIBLE MATCHES';
+  }
+
+  function clearScaleSelection() {
+    pianoSelected=[];
+    renderPianoSelection();
+    document.getElementById('scale-result').textContent=pianoMode==='scale'?'SCALE MODE · SELECT NOTES, THEN FIND SCALE':'FREE MODE · TAP KEYS TO PLAY';
+  }
+
+  function findScales() {
+    var selected=pianoSelected.slice(0).sort(function(a,b){return a-b;}),matches=[],i,root,j,notes,contains,exact,candidate;
+    if(selected.length<3) {
+      document.getElementById('scale-result').innerHTML='<strong>Select at least three different notes</strong> to look for possible scales.';
+      return;
+    }
+    for(i=0;i<SCALE_TYPES.length;i++) {
+      for(root=0;root<12;root++) {
+        notes=[];
+        for(j=0;j<SCALE_TYPES[i].steps.length;j++) notes.push((root+SCALE_TYPES[i].steps[j])%12);
+        contains=true;
+        for(j=0;j<selected.length;j++) if(notes.indexOf(selected[j])<0) contains=false;
+        if(!contains) continue;
+        exact=selected.length===notes.length;
+        if(exact) for(j=0;j<notes.length;j++) if(selected.indexOf(notes[j])<0) exact=false;
+        candidate={root:root,scale:SCALE_TYPES[i],notes:notes,exact:exact,score:selected.length/notes.length};
+        matches.push(candidate);
+      }
+    }
+    matches.sort(function(a,b){
+      if(a.exact!==b.exact) return a.exact?-1:1;
+      if(a.score!==b.score) return b.score-a.score;
+      if(a.scale.name<b.scale.name) return -1;
+      if(a.scale.name>b.scale.name) return 1;
+      return a.root-b.root;
+    });
+    if(!matches.length) {
+      document.getElementById('scale-result').textContent='NO MATCH FOUND IN THE INCLUDED SCALE LIBRARY';
+      return;
+    }
+    var exactCount=0,html='',shown=Math.min(matches.length,5),label;
+    for(i=0;i<matches.length;i++) if(matches[i].exact) exactCount++;
+    if(exactCount>1) html='<strong>AMBIGUOUS EXACT MATCHES</strong> · more than one scale shares these notes.<br>';
+    else if(exactCount===1) html='<strong>EXACT PITCH-CLASS MATCH</strong> · one scale matches this complete note set.<br>';
+    else html='<strong>PARTIAL MATCHES</strong> · these notes fit several scales; add notes to narrow them down.<br>';
+    for(i=0;i<shown;i++) {
+      candidate=matches[i];
+      notes=[];
+      for(j=0;j<candidate.notes.length;j++) notes.push(NOTE_NAMES[candidate.notes[j]]);
+      label=candidate.exact?'EXACT':'PARTIAL';
+      html+='<div class="scale-candidate"><strong>'+label+'</strong> · '+NOTE_NAMES[candidate.root]+' '+candidate.scale.name+'<br>NOTES · '+notes.join('  ')+(candidate.exact?'':' · '+Math.round(candidate.score*100)+'% of scale selected')+'</div>';
+    }
+    if(matches.length>shown) html+='<div class="scale-candidate">+'+(matches.length-shown)+' other possible matches</div>';
+    document.getElementById('scale-result').innerHTML=html;
+  }
+
+  function setAudioStatus(message,state) {
+    var label=document.getElementById('audio-state'),button=document.getElementById('audio-enable');
+    label.textContent=message; label.title=message; label.className='audio-state'+(state?' '+state:'');
+    if(state==='ready') { button.textContent='TEST TONE'; button.disabled=false; button.onclick=testMusicTone; button.title='Play an audio test tone'; }
+    else { button.textContent=state==='initialising'?'WAIT…':(state==='error'?'RETRY AUDIO':'ENABLE AUDIO'); button.disabled=state==='initialising'; button.onclick=enableMusicAudio; button.title='Enable shared piano and metronome audio'; }
+  }
+
+  function createMusicAudio() {
+    var AudioCtor=window.AudioContext||window.webkitAudioContext;
+    if(!AudioCtor) throw new Error('Web Audio is not available in this browser');
+    if(!musicAudio) {
+      musicAudio=new AudioCtor();
+      musicMasterGain=musicAudio.createGain();
+      musicMasterGain.gain.value=0.78;
+      musicMasterGain.connect(musicAudio.destination);
+      musicAudio.onstatechange=function(){
+        if(musicAudio&&musicAudio.state==='suspended') {
+          setAudioStatus('AUDIO LOCKED · TAP ENABLE AUDIO','');
+          if(metroState.playing) stopMetronome();
+        }
+      };
+    }
+    if(!musicMasterGain) throw new Error('Audio output connection is unavailable');
+    return musicAudio;
+  }
+
+  function playAudioTestTone() {
+    var audio=musicAudio,oscillator,gain,now;
+    if(!audio||audio.state!=='running'||!musicMasterGain) throw new Error('Audio context is not running');
+    now=audio.currentTime; oscillator=audio.createOscillator(); gain=audio.createGain();
+    oscillator.type='sine'; oscillator.frequency.setValueAtTime(660,now);
+    gain.gain.setValueAtTime(0.0001,now); gain.gain.exponentialRampToValueAtTime(0.10,now+0.018); gain.gain.exponentialRampToValueAtTime(0.0001,now+0.28);
+    oscillator.connect(gain); gain.connect(musicMasterGain); oscillator.start(now); oscillator.stop(now+0.30);
+    oscillator.onended=function(){try{oscillator.disconnect();gain.disconnect();}catch(e){}};
+    return true;
+  }
+
+  function confirmMusicAudioReady() {
+    if(!audioReadyTonePlayed) { playAudioTestTone(); audioReadyTonePlayed=true; }
+    setAudioStatus('AUDIO READY','ready');
+  }
+
+  function ensureMusicAudio(callback) {
+    var audio,result;
+    try { audio=createMusicAudio(); }
+    catch(error) { setAudioStatus('AUDIO ERROR · '+error.message,'error'); if(callback) callback(false); return; }
+    if(audio.state==='running') {
+      try { confirmMusicAudioReady(); if(callback) callback(true); }
+      catch(readyError) { setAudioStatus('AUDIO ERROR · '+readyError.message,'error'); if(callback) callback(false); }
+      return;
+    }
+    musicUnlockCallbacks.push(callback||function(){});
+    if(musicUnlocking) return;
+    musicUnlocking=true; setAudioStatus('INITIALISING AUDIO…','initialising');
+    try { result=audio.resume(); }
+    catch(error2) { finishMusicUnlock(error2); return; }
+    if(result&&typeof result.then==='function') result.then(function(){finishMusicUnlock(null);},function(error3){finishMusicUnlock(error3);});
+    else window.setTimeout(function(){finishMusicUnlock(null);},80);
+  }
+
+  function finishMusicUnlock(error) {
+    var callbacks=musicUnlockCallbacks.slice(0),i,ready=false;
+    musicUnlockCallbacks=[]; musicUnlocking=false;
+    if(!error&&musicAudio&&musicAudio.state==='running') {
+      try {
+        confirmMusicAudioReady(); ready=true;
+      } catch(outputError) { error=outputError; }
+    }
+    if(!ready) setAudioStatus('AUDIO ERROR · '+(error&&error.message?error.message:'Safari kept audio suspended'),'error');
+    for(i=0;i<callbacks.length;i++) callbacks[i](ready);
+  }
+
+  function enableMusicAudio() {
+    ensureMusicAudio(function(){});
+  }
+
+  function testMusicTone() {
+    if(musicAudio&&musicAudio.state==='running') { try { playAudioTestTone(); } catch(error) { setAudioStatus('AUDIO ERROR · '+error.message,'error'); } }
+    else ensureMusicAudio(function(ready){if(ready) playAudioTestTone();});
+  }
+
+  function removePianoVoice(voice) {
+    var index=pianoVoices.indexOf(voice),i;
+    if(index>=0) pianoVoices.splice(index,1);
+    if(voice.maxTimer) window.clearTimeout(voice.maxTimer);
+    for(i=0;i<voice.nodes.length;i++) try { voice.nodes[i].disconnect(); voice.gains[i].disconnect(); } catch(e) {}
+    if(voice.key&&voice.key.gmgVoice===voice) voice.key.gmgVoice=null;
+  }
+
+  function releasePianoVoice(voice) {
+    var now,i,param;
+    if(!voice||voice.released) return;
+    voice.released=true; now=musicAudio.currentTime;
+    if(voice.maxTimer) window.clearTimeout(voice.maxTimer);
+    for(i=0;i<voice.nodes.length;i++) {
+      param=voice.gains[i].gain;
+      try { param.cancelScheduledValues(now); param.setValueAtTime(Math.max(param.value,0.0001),now); param.exponentialRampToValueAtTime(0.0001,now+0.24); voice.nodes[i].stop(now+0.26); } catch(e) {}
+    }
+  }
+
+  function startPianoVoice(midi,key) {
+    var audio=musicAudio,now=audio.currentTime,frequency=440*Math.pow(2,(midi-69)/12),partials=[1,2,3,4],levels=[0.085,0.026,0.010,0.004],nodes=[],gains=[],i,oscillator,gain,voice;
+    if(pianoVoices.length>=12) releasePianoVoice(pianoVoices[0]);
+    voice={midi:midi,key:key,nodes:nodes,gains:gains,released:false,maxTimer:0};
+    for(i=0;i<partials.length;i++) {
+      oscillator=audio.createOscillator(); gain=audio.createGain();
+      oscillator.type=i===0?'triangle':'sine'; oscillator.frequency.setValueAtTime(frequency*partials[i],now);
+      gain.gain.setValueAtTime(0.0001,now); gain.gain.exponentialRampToValueAtTime(levels[i],now+0.012);
+      gain.gain.exponentialRampToValueAtTime(Math.max(0.0001,levels[i]*0.42),now+0.42);
+      oscillator.connect(gain); gain.connect(musicMasterGain); oscillator.start(now);
+      nodes.push(oscillator); gains.push(gain);
+    }
+    voice.remaining=nodes.length;
+    for(i=0;i<nodes.length;i++) nodes[i].onended=function(){voice.remaining--;if(voice.remaining===0) removePianoVoice(voice);};
+    pianoVoices.push(voice); if(key) key.gmgVoice=voice;
+    voice.maxTimer=window.setTimeout(function(){releasePianoVoice(voice);},10000);
+    return voice;
+  }
+
+  function pressPianoKey(key) {
+    var midi=parseInt(key.getAttribute('data-midi'),10),pc=parseInt(key.getAttribute('data-pc'),10);
+    if(pianoMode==='scale') { handlePianoKey(midi,pc,key); return; }
+    if(key.getAttribute('data-pressed')==='true') return;
+    key.setAttribute('data-pressed','true'); key.className=key.className.replace(/\sselected/g,'').replace(/\splaying/g,'')+' playing';
+    ensureMusicAudio(function(ready){
+      var voice;
+      if(!ready) { key.removeAttribute('data-pressed'); key.className=key.className.replace(/\splaying/g,''); return; }
+      voice=startPianoVoice(midi,key);
+      if(key.getAttribute('data-pressed')!=='true') window.setTimeout(function(){releasePianoVoice(voice);},120);
+    });
+  }
+
+  function liftPianoKey(key) {
+    var voice=key.gmgVoice;
+    key.removeAttribute('data-pressed'); key.className=key.className.replace(/\splaying/g,'');
+    if(voice) { key.gmgVoice=null; releasePianoVoice(voice); }
+  }
+
+  function setupPianoKeys() {
+    var keys=document.querySelectorAll('.piano-key'),i,key;
+    for(i=0;i<keys.length;i++) {
+      key=keys[i];
+      key.addEventListener('touchstart',function(event){event.preventDefault();pianoIgnoreClickUntil=new Date().getTime()+700;pianoIgnoreMouseUntil=new Date().getTime()+700;pressPianoKey(this);},false);
+      key.addEventListener('touchend',function(event){event.preventDefault();liftPianoKey(this);},false);
+      key.addEventListener('touchcancel',function(event){event.preventDefault();liftPianoKey(this);},false);
+      key.addEventListener('mousedown',function(event){var now=new Date().getTime();if(now<pianoIgnoreMouseUntil)return;event.preventDefault();pianoIgnoreClickUntil=now+80;pressPianoKey(this);},false);
+      key.addEventListener('mouseup',function(event){event.preventDefault();liftPianoKey(this);},false);
+      key.addEventListener('mouseleave',function(){if(this.getAttribute('data-pressed')==='true')liftPianoKey(this);},false);
+      key.addEventListener('click',function(event){
+        var self=this;
+        if(new Date().getTime()<pianoIgnoreClickUntil){event.preventDefault();return;}
+        if(pianoMode==='scale') { pressPianoKey(self); return; }
+        pressPianoKey(self); window.setTimeout(function(){liftPianoKey(self);},350);
+      },false);
+    }
+  }
+
+  function renderBeatIndicators() {
+    var beats=document.querySelectorAll('#metro-beats .metro-beat'),i;
+    for(i=0;i<beats.length;i++) {
+      beats[i].style.display=i<metroState.beats?'block':'none';
+      beats[i].className=i===0?'metro-beat accent':'metro-beat';
+      if(metroState.playing&&i===metroState.activeBeat) beats[i].className+=' active';
+    }
+    document.getElementById('metro-beats').setAttribute('aria-label',metroState.beats+' beat meter'+(metroState.activeBeat>=0?', beat '+(metroState.activeBeat+1):''));
+  }
+
+  function renderMetronome() {
+    var signatures=document.querySelectorAll('.metro-signatures .hud-button'),sounds=document.querySelectorAll('.metro-sounds .hud-button'),i,beats,sound,play=document.getElementById('metro-play'),soundButton=document.getElementById('metro-sound');
+    document.getElementById('metro-bpm').textContent=metroState.bpm;
+    play.innerHTML=metroState.playing?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"></path></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path class="play-fill" d="M7 4.8c0-.7.8-1.1 1.4-.7l12 7.2c.6.3.6 1.1 0 1.5l-12 7.2c-.6.4-1.4 0-1.4-.7z"></path></svg>';
+    play.setAttribute('aria-label',metroState.starting?'Audio is initialising':(metroState.playing?'Pause metronome':'Start metronome'));
+    play.setAttribute('title',metroState.starting?'Audio is initialising':(metroState.playing?'Pause metronome':'Start metronome'));
+    soundButton.innerHTML=metroState.soundOn?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"></path><path d="M16 9a5 5 0 0 1 0 6m2.5-9a9 9 0 0 1 0 12"></path></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"></path><path d="m17 9 5 6m0-6-5 6"></path></svg>';
+    soundButton.className=metroState.soundOn?'hud-button metro-icon-button selected':'hud-button metro-icon-button';
+    soundButton.setAttribute('aria-label',metroState.soundOn?'Turn metronome sound off':'Turn metronome sound on');
+    soundButton.setAttribute('title',metroState.soundOn?'Metronome sound on':'Metronome sound off');
+    soundButton.setAttribute('aria-pressed',metroState.soundOn?'true':'false');
+    for(i=0;i<signatures.length;i++) {
+      beats=parseInt(signatures[i].getAttribute('data-beats'),10);
+      signatures[i].className=beats===metroState.beats?'hud-button selected':'hud-button';
+      signatures[i].setAttribute('aria-pressed',beats===metroState.beats?'true':'false');
+    }
+    for(i=0;i<sounds.length;i++) {
+      sound=sounds[i].getAttribute('data-sound');
+      sounds[i].className=sound===metroState.sound?'hud-button selected':'hud-button';
+      sounds[i].setAttribute('aria-pressed',sound===metroState.sound?'true':'false');
+    }
+    renderBeatIndicators();
+  }
+
+  function adjustBpm(amount) {
+    metroState.bpm=Math.max(30,Math.min(300,metroState.bpm+amount));
+    if(metroState.playing&&musicAudio) { cancelFutureMetronomeVoices(); metroState.nextBeatTime=musicAudio.currentTime+0.035; }
+    renderMetronome();
+  }
+
+  function setMetronomeBeats(beats) {
+    if(metroState.playing&&musicAudio) { cancelFutureMetronomeVoices(); metroState.nextBeatTime=musicAudio.currentTime+0.035; }
+    metroState.beats=beats;
+    metroState.nextBeat=0;
+    metroState.activeBeat=-1;
+    renderMetronome();
+  }
+
+  function selectMetronomeSound(button) {
+    metroState.sound=button.getAttribute('data-sound');
+    renderMetronome();
+  }
+
+  function toggleMetronomeSound() {
+    metroState.soundOn=!metroState.soundOn;
+    renderMetronome();
+  }
+
+  function renderTapTempo() {
+    document.getElementById('tap-tempo-result').textContent=tapTempoCandidate===null?'-- BPM':tapTempoCandidate+' BPM';
+    document.getElementById('tap-tempo-apply').disabled=tapTempoCandidate===null;
+  }
+
+  function openTapTempo() {
+    var overlay=document.getElementById('tap-tempo-overlay');
+    tapTempoTimes=[]; tapTempoCandidate=null; tapTempoLastTouch=0;
+    document.getElementById('tap-tempo-status').textContent='TAP AT LEAST THREE TIMES';
+    renderTapTempo();
+    overlay.className='tap-tempo-overlay active'; overlay.setAttribute('aria-hidden','false');
+    document.getElementById('tap-tempo-tap').focus();
+  }
+
+  function closeTapTempo() {
+    var overlay=document.getElementById('tap-tempo-overlay');
+    overlay.className='tap-tempo-overlay'; overlay.setAttribute('aria-hidden','true');
+    tapTempoTimes=[]; tapTempoCandidate=null; tapTempoLastTouch=0;
+    document.getElementById('tap-tempo-edit').focus();
+  }
+
+  function resetTapTempo() {
+    tapTempoTimes=[]; tapTempoCandidate=null;
+    document.getElementById('tap-tempo-status').textContent='TAP AT LEAST THREE TIMES';
+    renderTapTempo();
+    document.getElementById('tap-tempo-tap').focus();
+  }
+
+  function registerTapTempo() {
+    var now=new Date().getTime(),last=0,interval,total=0,i,length,paused=false;
+    if(tapTempoTimes.length) {
+      last=tapTempoTimes[tapTempoTimes.length-1]; interval=now-last;
+      if(interval>2500) { tapTempoTimes=[]; tapTempoCandidate=null; paused=true; }
+      else if(interval<120) { document.getElementById('tap-tempo-status').textContent='TAP MORE SLOWLY'; return; }
+    }
+    tapTempoTimes.push(now);
+    if(tapTempoTimes.length>6) tapTempoTimes.shift();
+    length=tapTempoTimes.length;
+    if(length>=3) {
+      for(i=1;i<length;i++) total+=tapTempoTimes[i]-tapTempoTimes[i-1];
+      tapTempoCandidate=Math.max(30,Math.min(300,Math.round((length-1)*60000/total)));
+      document.getElementById('tap-tempo-status').textContent=length+' TAPS · '+(length-1)+' INTERVALS AVERAGED';
+    } else {
+      tapTempoCandidate=null;
+      document.getElementById('tap-tempo-status').textContent=paused?'PAUSE DETECTED · START A NEW SEQUENCE':(length+' OF 3 TAPS');
+    }
+    renderTapTempo();
+  }
+
+  function handleTapTempoTouch(event) {
+    if(event&&event.cancelable) event.preventDefault();
+    tapTempoLastTouch=new Date().getTime();
+    if(event.touches&&event.touches.length>1) return;
+    registerTapTempo();
+  }
+
+  function handleTapTempoClick(event) {
+    if(new Date().getTime()-tapTempoLastTouch<750) { if(event) event.preventDefault(); return; }
+    registerTapTempo();
+  }
+
+  function applyTapTempo() {
+    if(tapTempoCandidate===null) return;
+    metroState.bpm=tapTempoCandidate;
+    if(metroState.playing&&musicAudio) { cancelFutureMetronomeVoices(); metroState.nextBeatTime=musicAudio.currentTime+0.035; }
+    renderMetronome();
+    closeTapTempo();
+  }
+
+  function setupTapTempo() {
+    var overlay=document.getElementById('tap-tempo-overlay'),tapButton=document.getElementById('tap-tempo-tap');
+    tapButton.addEventListener('touchstart',handleTapTempoTouch,false);
+    tapButton.addEventListener('touchend',function(event){if(event.cancelable) event.preventDefault();},false);
+    tapButton.addEventListener('click',handleTapTempoClick,false);
+    overlay.addEventListener('click',function(event){if(event.target===overlay) closeTapTempo();},false);
+    document.addEventListener('keydown',function(event){if(event.keyCode===27&&overlay.className.indexOf('active')>=0) closeTapTempo();},false);
+  }
+
+  function removeMetronomeVoice(voice) {
+    var index=metroState.voices.indexOf(voice);
+    if(index>=0) metroState.voices.splice(index,1);
+    try { voice.oscillator.disconnect(); voice.gain.disconnect(); } catch(e) {}
+  }
+
+  function scheduleMetronomeClick(when,accent,secondaryAccent) {
+    var audio=musicAudio,oscillator=audio.createOscillator(),gain=audio.createGain(),duration,frequency,level,voice;
+    if(metroState.sound==='digital') { oscillator.type='square'; duration=0.035; frequency=accent?1500:(secondaryAccent?1320:1150); level=accent?0.055:(secondaryAccent?0.045:0.038); }
+    else if(metroState.sound==='soft') { oscillator.type='sine'; duration=0.14; frequency=accent?880:(secondaryAccent?770:660); level=accent?0.075:(secondaryAccent?0.062:0.052); }
+    else { oscillator.type='triangle'; duration=0.075; frequency=accent?1050:(secondaryAccent?900:760); level=accent?0.095:(secondaryAccent?0.078:0.065); }
+    oscillator.frequency.setValueAtTime(frequency,when);
+    if(metroState.sound==='woodblock') oscillator.frequency.exponentialRampToValueAtTime(Math.max(200,frequency*0.62),when+duration*0.7);
+    gain.gain.setValueAtTime(0.0001,when); gain.gain.exponentialRampToValueAtTime(level,when+0.004); gain.gain.exponentialRampToValueAtTime(0.0001,when+duration);
+    oscillator.connect(gain); gain.connect(musicMasterGain);
+    voice={oscillator:oscillator,gain:gain,when:when};
+    metroState.voices.push(voice);
+    oscillator.onended=function(){removeMetronomeVoice(voice);};
+    oscillator.start(when); oscillator.stop(when+duration+0.01);
+  }
+
+  function scheduleMetronomeVisual(beat,when) {
+    var delay=Math.max(0,(when-musicAudio.currentTime)*1000);
+    if(metroState.visualTimer) window.clearTimeout(metroState.visualTimer);
+    metroState.visualTimer=window.setTimeout(function(){
+      if(!metroState.playing) return;
+      metroState.activeBeat=beat;
+      renderBeatIndicators();
+    },delay);
+  }
+
+  function scheduleMetronome() {
+    if(!metroState.playing||!musicAudio) return;
+    while(metroState.nextBeatTime<musicAudio.currentTime+0.12) {
+      var beat=metroState.nextBeat,when=metroState.nextBeatTime;
+      try { if(metroState.soundOn) scheduleMetronomeClick(when,beat===0,metroState.beats===6&&beat===3); }
+      catch(audioError) { setAudioStatus('AUDIO ERROR · '+audioError.message,'error'); stopMetronome(); return; }
+      scheduleMetronomeVisual(beat,when);
+      metroState.nextBeat=(metroState.nextBeat+1)%metroState.beats;
+      metroState.nextBeatTime+=60/metroState.bpm;
+    }
+  }
+
+  function toggleMetronome() {
+    if(metroState.playing) { stopMetronome(); return; }
+    if(metroState.starting) return;
+    metroState.starting=true; renderMetronome();
+    ensureMusicAudio(function(ready){
+      metroState.starting=false;
+      if(!ready) { renderMetronome(); return; }
+      metroState.playing=true; metroState.nextBeat=0; metroState.activeBeat=-1;
+      metroState.nextBeatTime=musicAudio.currentTime+0.035;
+      metroState.interval=window.setInterval(scheduleMetronome,25);
+      renderMetronome(); scheduleMetronome();
+    });
+  }
+
+  function cancelFutureMetronomeVoices() {
+    var i,voice,now=musicAudio?musicAudio.currentTime:0;
+    for(i=metroState.voices.length-1;i>=0;i--) {
+      voice=metroState.voices[i];
+      if(voice.when>now+0.015) { try { voice.gain.gain.cancelScheduledValues(now); voice.gain.gain.setValueAtTime(0.0001,now); voice.oscillator.stop(now+0.01); } catch(e) {} }
+    }
+  }
+
+  function stopMetronome() {
+    var i,voice,now=musicAudio?musicAudio.currentTime:0;
+    if(metroState.interval) window.clearInterval(metroState.interval);
+    if(metroState.visualTimer) window.clearTimeout(metroState.visualTimer);
+    metroState.interval=0; metroState.visualTimer=0; metroState.playing=false; metroState.starting=false; metroState.activeBeat=-1;
+    for(i=metroState.voices.length-1;i>=0;i--) {
+      voice=metroState.voices[i];
+      try { voice.gain.gain.cancelScheduledValues(now); voice.gain.gain.setValueAtTime(Math.max(voice.gain.gain.value,0.0001),now); voice.gain.gain.exponentialRampToValueAtTime(0.0001,now+0.015); voice.oscillator.stop(now+0.02); } catch(e) {}
+    }
+    renderMetronome();
+  }
+
+  function releaseAllPianoNotes() {
+    var keys=document.querySelectorAll('.piano-key'),voices=pianoVoices.slice(0),i;
+    for(i=0;i<keys.length;i++) liftPianoKey(keys[i]);
+    for(i=0;i<voices.length;i++) releasePianoVoice(voices[i]);
+  }
+
+  var todayISO='';
+  try { localStorage.removeItem('dash-secret'); } catch(e) {}
+  function fetchAppleAgenda() {
+    var xhr=new XMLHttpRequest();
+    var warning=document.getElementById('apple-calendar-warning');
+    warning.textContent=''; warning.style.display='none';
+    xhr.open('GET','/api/apple-calendar',true);
+    xhr.timeout=28000;
+    xhr.onreadystatechange=function(){
+      if(xhr.readyState!==4) return;
+      var list=document.getElementById('apple-agenda-list');
+      if(xhr.status===200){
+        try{
+          var data=JSON.parse(xhr.responseText);
+          if(!data||!data.events||Object.prototype.toString.call(data.events)!=='[object Array]'){showAppleCalendarError('INVALID_RESPONSE');return;}
+          warning.textContent=data.warnings?'Some calendar feeds could not be reached.':'';
+          warning.style.display=data.warnings?'block':'none';
+          if(data.events.length===0){list.innerHTML='<div class="msg">NO UPCOMING EVENTS</div>';return;}
+          var html='',i,ev,isToday,dateParts,dayIndex,dateLabel,timeStr,displayCount=Math.min(data.events.length,4);
+          for(i=0;i<displayCount;i++){
+            ev=data.events[i];
+            if(!ev||typeof ev.date!=='string'){continue;}
+            isToday=ev.date===data.today;dateParts=ev.date.split('-');
+            dayIndex=dateParts.length===3?new Date(Date.UTC(parseInt(dateParts[0],10),parseInt(dateParts[1],10)-1,parseInt(dateParts[2],10))).getUTCDay():0;
+            dateLabel=isToday?'TODAY':DAYS[dayIndex].slice(0,3)+' '+dateParts[2]+'/'+dateParts[1];
+            timeStr=ev.allDay?'ALL DAY':((ev.start||'')+(ev.end?' – '+ev.end:''));
+            html+='<div class="ev"><div class="ev-meta"><span class="ev-date">'+esc(dateLabel)+'</span><span class="ev-time">'+esc(timeStr)+'</span><span class="ev-cal">'+esc((ev.calendar||'APPLE').toUpperCase())+'</span></div><div class="ev-title">'+esc(ev.title||'')+'</div></div>';
+          }
+          list.innerHTML=html||'<div class="msg">NO UPCOMING EVENTS</div>';
+        }catch(e){showAppleCalendarError('INVALID_RESPONSE');}
+      }else if(xhr.status===401){
+        var authCode='';
+        try{authCode=JSON.parse(xhr.responseText).code||'';}catch(e){}
+        if(authCode==='APPLE_AUTH_FAILED') showAppleCalendarError(authCode);
+        else showPassOverlay('DASHBOARD PASSWORD REQUIRED');
+      }else if(xhr.status===404){showAppleCalendarError('ROUTE_UNAVAILABLE');
+      }else if(xhr.status===0){showAppleCalendarError('CONNECTION_ERROR');}
+      else{
+        var errorCode='';
+        try{errorCode=JSON.parse(xhr.responseText).code||'';}catch(e){}
+        showAppleCalendarError(errorCode||'CONNECTION_ERROR');
+      }
+    };
+    xhr.onerror=function(){showAppleCalendarError('CONNECTION_ERROR');};
+    xhr.ontimeout=function(){showAppleCalendarError('REQUEST_TIMED_OUT');};
+    xhr.send();
+  }
+  function showAppleCalendarError(code) {
+    var messages={APPLE_CALENDAR_NOT_CONFIGURED:'APPLE CALENDAR NOT CONFIGURED',DASH_SECRET_NOT_CONFIGURED:'SET DASHBOARD PASSWORD TO PROTECT APPLE CALENDAR',APPLE_AUTH_FAILED:'APPLE AUTHENTICATION FAILED',APPLE_CONNECTION_FAILED:'APPLE CALENDAR CONNECTION ERROR',APPLE_TIMEOUT:'APPLE CALENDAR REQUEST TIMED OUT',ROUTE_UNAVAILABLE:'APPLE CALENDAR API ROUTE UNAVAILABLE',CONNECTION_ERROR:'APPLE CALENDAR CONNECTION ERROR',REQUEST_TIMED_OUT:'APPLE CALENDAR REQUEST TIMED OUT',INVALID_RESPONSE:'INVALID APPLE CALENDAR RESPONSE'};
+    var message=messages[code]||'APPLE CALENDAR SERVICE ERROR';
+    document.getElementById('apple-calendar-warning').textContent='';
+    document.getElementById('apple-calendar-warning').style.display='none';
+    document.getElementById('apple-agenda-list').innerHTML='<div class="msg">'+message+'</div>';
+  }
+  function fetchAgenda(){
+    var xhr=new XMLHttpRequest();
+    xhr.open('GET','/api/calendar',true);
+    xhr.timeout=20000;
+    xhr.onreadystatechange=function(){
+      if(xhr.readyState!==4) return;
+      var list=document.getElementById('google-agenda-list');
+      if(xhr.status===200){
+        try{
+          var data=JSON.parse(xhr.responseText);
+          if(data.error){showCalendarError(data.code);return;}
+          if(!data.events||Object.prototype.toString.call(data.events)!=='[object Array]'){showCalendarError('INVALID_RESPONSE');return;}
+          todayISO=data.today||'';
+          var warning=data.warnings?'<div class="calendar-warning">Some calendar feeds could not be reached.</div>':'';
+          if(data.events.length===0){list.innerHTML=warning+'<div class="msg">'+(data.warnings?'CALENDAR FEED PARTIAL ERROR':'NO UPCOMING EVENTS')+'</div>';return;}
+          var html='',i,ev,isToday,dateParts,dayIndex,monthNum,dateLabel,timeStr;
+          for(i=0;i<data.events.length;i++){
+            ev=data.events[i]; isToday=ev.date===todayISO; dateParts=(ev.date||'').split('-');
+            dayIndex=dateParts.length===3?new Date(Date.UTC(parseInt(dateParts[0],10),parseInt(dateParts[1],10)-1,parseInt(dateParts[2],10))).getUTCDay():0;
+            monthNum=dateParts.length===3?dateParts[2]+'/'+dateParts[1]:'';
+            dateLabel=isToday?'TODAY':DAYS[dayIndex].slice(0,3)+' '+monthNum;
+            timeStr=ev.allDay?'ALL DAY':((ev.start||'')+(ev.end?' – '+ev.end:''));
+            html+='<div class="ev"><div class="ev-meta"><span class="ev-date">'+esc(dateLabel)+'</span><span class="ev-time">'+esc(timeStr)+'</span><span class="ev-cal">'+esc((ev.calendar||'').toUpperCase())+'</span></div><div class="ev-title">'+esc(ev.title||'')+'</div></div>';
+          }
+          list.innerHTML=warning+html;
+        }catch(e){showCalendarError('INVALID_RESPONSE');}
+      }else if(xhr.status===401){showPassOverlay('CALENDAR PASSWORD REQUIRED');}
+      else if(xhr.status===0){showCalendarError('CONNECTION_ERROR');}
+      else if(xhr.status===404){showCalendarError('ROUTE_UNAVAILABLE');}
+      else if(xhr.status>=500){
+        try{var errorData=JSON.parse(xhr.responseText);showCalendarError(errorData.code||'SERVER_ERROR');}
+        catch(e){showCalendarError('SERVER_ERROR');}
+      }else{showCalendarError('REQUEST_REJECTED');}
+    };
+    xhr.onerror=function(){showCalendarError('CONNECTION_ERROR');};
+    xhr.ontimeout=function(){showCalendarError('REQUEST_TIMED_OUT');};
+    xhr.send();
+  }
+  function showCalendarError(code) {
+    var messages={CALENDAR_NOT_CONFIGURED:'CALENDAR FEEDS NOT CONFIGURED',CALENDAR_FEEDS_UNAVAILABLE:'CALENDAR FEEDS UNAVAILABLE',CONNECTION_ERROR:'CALENDAR CONNECTION ERROR',ROUTE_UNAVAILABLE:'CALENDAR API ROUTE UNAVAILABLE',SERVER_ERROR:'CALENDAR SERVICE ERROR',REQUEST_REJECTED:'CALENDAR REQUEST REJECTED',REQUEST_TIMED_OUT:'CALENDAR REQUEST TIMED OUT',INVALID_RESPONSE:'INVALID CALENDAR RESPONSE'};
+    var message=messages[code]||'CALENDAR SERVICE ERROR';
+    document.getElementById('google-agenda-list').innerHTML='<div class="msg">'+message+'</div>';
+  }
+  function showPassOverlay(message) {
+    var overlay=document.getElementById('pass-overlay');
+    if(overlay.style.display==='flex') return;
+    overlay.style.display='-webkit-flex'; overlay.style.display='flex';
+    document.getElementById('pass-err').textContent=message||'';
+    document.getElementById('pass-input').value='';
+    document.getElementById('pass-input').focus();
+  }
+  function submitPass() {
+    var val=document.getElementById('pass-input').value;
+    if(!val) return;
+    var xhr=new XMLHttpRequest();
+    var button=document.getElementById('pass-btn');
+    button.textContent='CHECKING…';
+    xhr.open('POST','/api/auth/session',true);
+    xhr.setRequestHeader('Content-Type','application/json');
+    xhr.timeout=15000;
+    xhr.onreadystatechange=function(){
+      if(xhr.readyState!==4) return;
+      button.textContent='OK';
+      if(xhr.status===200){
+        document.getElementById('pass-overlay').style.display='none';
+        document.getElementById('pass-input').value='';
+        document.getElementById('apple-agenda-list').innerHTML='<div class="msg">LOADING_</div>';
+        document.getElementById('google-agenda-list').innerHTML='<div class="msg">LOADING_</div>';
+        fetchAgenda();
+        fetchAppleAgenda();
+      }else if(xhr.status===401){
+        document.getElementById('pass-err').textContent='PASSWORD NOT ACCEPTED';
+        document.getElementById('pass-input').value='';
+        document.getElementById('pass-input').focus();
+      }else{
+        document.getElementById('pass-err').textContent='SIGN-IN UNAVAILABLE. TRY AGAIN.';
+      }
+    };
+    xhr.onerror=function(){button.textContent='OK';document.getElementById('pass-err').textContent='CONNECTION ERROR. TRY AGAIN.';};
+    xhr.ontimeout=function(){button.textContent='OK';document.getElementById('pass-err').textContent='SIGN-IN TIMED OUT. TRY AGAIN.';};
+    xhr.send(JSON.stringify({password:val}));
+  }
+  function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+
+  function saveTimerState() {
+    try { localStorage.setItem(timerStorageKey,JSON.stringify(timerState)); } catch(e) {}
+  }
+  function loadTimerState() {
+    try {
+      var saved=JSON.parse(localStorage.getItem(timerStorageKey)||'null');
+      if(saved&&saved.preset&&saved.remaining!==undefined){
+        timerState.preset=parseInt(saved.preset,10)||900;
+        timerState.remaining=Math.max(0,parseInt(saved.remaining,10)||0);
+        timerState.running=!!saved.running;
+        timerState.endAt=parseInt(saved.endAt,10)||0;
+        timerState.complete=!!saved.complete;
+        timerState.muted=saved.muted!==false;
+        if(timerState.running){timerState.remaining=Math.max(0,Math.ceil((timerState.endAt-new Date().getTime())/1000));if(timerState.remaining===0){timerState.running=false;timerState.complete=true;}}
+      }
+    } catch(e) {}
+  }
+  function formatTimer(seconds) {
+    var hours=Math.floor(seconds/3600),minutes=Math.floor((seconds%3600)/60),secs=seconds%60;
+    return pad(hours)+':'+pad(minutes)+':'+pad(secs);
+  }
+  function renderTimer() {
+    var display=document.getElementById('timer-display');
+    var muteButton=document.getElementById('timer-mute');
+    var buttons=document.getElementsByClassName('preset-button'),i,seconds;
+    display.textContent=formatTimer(timerState.remaining);
+    display.setAttribute('aria-label','Session countdown '+formatTimer(timerState.remaining)+'. Double-tap to edit time.');
+    display.className=timerState.complete?'timer-display complete':'timer-display';
+    document.getElementById('timer-note').textContent=timerState.complete?'SESSION COMPLETE':(timerState.running?'SESSION IN PROGRESS':(timerState.remaining<timerState.preset?'PAUSED':'READY'));
+    document.getElementById('timer-start').disabled=timerState.running||timerState.remaining<timerState.preset||timerState.complete;
+    document.getElementById('timer-resume').disabled=timerState.running||timerState.remaining>=timerState.preset||timerState.complete;
+    document.getElementById('timer-pause').disabled=!timerState.running;
+    muteButton.innerHTML=timerState.muted?'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 5 6 9H3v6h3l5 4z"></path><path d="m16 9 5 6m0-6-5 6"></path></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 5 6 9H3v6h3l5 4z"></path><path d="M15 9a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12"></path></svg>';
+    muteButton.className=timerState.muted?'timer-button mute-button':'timer-button mute-button sound-enabled';
+    muteButton.setAttribute('aria-label',timerState.muted?'Sound off. Turn sound on':'Sound on. Turn sound off');
+    muteButton.setAttribute('title',timerState.muted?'Sound off. Turn sound on':'Sound on. Turn sound off');
+    muteButton.setAttribute('aria-pressed',timerState.muted?'false':'true');
+    for(i=0;i<buttons.length;i++){seconds=parseInt(buttons[i].getAttribute('data-seconds'),10);buttons[i].className=seconds===timerState.preset?'preset-button selected':'preset-button';}
+  }
+  function selectTimerPreset(button) {
+    var next=parseInt(button.getAttribute('data-seconds'),10);
+    if(next===timerState.preset) return;
+    if(timerState.running&&!window.confirm('Change the running session timer? It will reset to the new duration.')) return;
+    timerState.preset=next;timerState.remaining=next;timerState.running=false;timerState.endAt=0;timerState.complete=false;
+    saveTimerState();renderTimer();
+  }
+
+  function buildTimerWheel(key,maxValue) {
+    var wheel=document.getElementById('wheel-'+key),html='',i;
+    for(i=0;i<=maxValue;i++) html+='<div class="timer-wheel-option" role="option" aria-selected="false" data-value="'+i+'">'+pad(i)+'</div>';
+    wheel.innerHTML=html;
+    wheel.addEventListener('scroll',function(){
+      if(timerWheelTimers[key]) window.clearTimeout(timerWheelTimers[key]);
+      timerWheelTimers[key]=window.setTimeout(function(){
+        var value=Math.max(0,Math.min(maxValue,Math.round(wheel.scrollTop/44)));
+        timerWheelState[key]=value; updateTimerWheelSelection(key,value);
+      },90);
+    },false);
+    wheel.addEventListener('click',function(event){
+      var option=event.target;
+      while(option&&option!==wheel&&!option.getAttribute('data-value')) option=option.parentNode;
+      if(option&&option!==wheel) setTimerWheelValue(key,parseInt(option.getAttribute('data-value'),10));
+    },false);
+    wheel.addEventListener('keydown',function(event){
+      var step=event.keyCode===38||event.key==='ArrowUp'?-1:(event.keyCode===40||event.key==='ArrowDown'?1:0);
+      if(step) { event.preventDefault(); setTimerWheelValue(key,Math.max(0,Math.min(maxValue,timerWheelState[key]+step))); }
+    },false);
+  }
+
+  function updateTimerWheelSelection(key,value) {
+    var wheel=document.getElementById('wheel-'+key),options=wheel.children,i,option;
+    for(i=0;i<options.length;i++) {
+      option=options[i];
+      if(parseInt(option.getAttribute('data-value'),10)===value) { option.className='timer-wheel-option selected'; option.setAttribute('aria-selected','true'); }
+      else { option.className='timer-wheel-option'; option.setAttribute('aria-selected','false'); }
+    }
+  }
+
+  function setTimerWheelValue(key,value) {
+    var wheel=document.getElementById('wheel-'+key);
+    timerWheelState[key]=value;
+    wheel.scrollTop=value*44;
+    updateTimerWheelSelection(key,value);
+  }
+
+  function setupTimerPicker() {
+    var display=document.getElementById('timer-display');
+    buildTimerWheel('hours',99); buildTimerWheel('minutes',59); buildTimerWheel('seconds',59);
+    display.addEventListener('touchend',function(event){
+      var now=new Date().getTime();
+      event.preventDefault();
+      if(timerLastTap&&now-timerLastTap<380) { timerLastTap=0; openTimerPicker(); }
+      else timerLastTap=now;
+    },false);
+    display.addEventListener('dblclick',function(event){event.preventDefault();openTimerPicker();},false);
+    display.addEventListener('keydown',function(event){if(event.keyCode===13||event.keyCode===32){event.preventDefault();openTimerPicker();}},false);
+    document.addEventListener('keydown',function(event){if(event.keyCode===27&&document.getElementById('timer-edit-overlay').className.indexOf('active')>=0)closeTimerPicker(false);},false);
+  }
+
+  function openTimerPicker() {
+    var total,hours,minutes,seconds,overlay=document.getElementById('timer-edit-overlay');
+    if(timerState.running) pauseSessionTimer();
+    total=Math.max(0,timerState.remaining); hours=Math.floor(total/3600); minutes=Math.floor((total%3600)/60); seconds=total%60;
+    timerWheelState.hours=Math.min(99,hours); timerWheelState.minutes=minutes; timerWheelState.seconds=seconds;
+    overlay.className='timer-edit-overlay active'; overlay.setAttribute('aria-hidden','false');
+    setTimerWheelValue('hours',timerWheelState.hours); setTimerWheelValue('minutes',minutes); setTimerWheelValue('seconds',seconds);
+    document.getElementById('timer-picker-error').textContent='';
+    document.getElementById('wheel-hours').focus();
+  }
+
+  function closeTimerPicker(save) {
+    var overlay=document.getElementById('timer-edit-overlay'),total;
+    if(save) {
+      total=timerWheelState.hours*3600+timerWheelState.minutes*60+timerWheelState.seconds;
+      if(total<1) { document.getElementById('timer-picker-error').textContent='Choose a duration of at least one second.'; return; }
+      timerState.preset=total; timerState.remaining=total; timerState.running=false; timerState.endAt=0; timerState.complete=false;
+      saveTimerState(); renderTimer();
+    }
+    overlay.className='timer-edit-overlay'; overlay.setAttribute('aria-hidden','true');
+    document.getElementById('timer-display').focus();
+  }
+
+  function startSessionTimer() {
+    if(timerState.running||timerState.complete) return;
+    timerState.endAt=new Date().getTime()+timerState.remaining*1000;timerState.running=true;
+    if(!timerState.muted) prepareTimerAudio();
+    saveTimerState();renderTimer();
+  }
+  function pauseSessionTimer() {
+    if(!timerState.running) return;
+    timerState.remaining=Math.max(0,Math.ceil((timerState.endAt-new Date().getTime())/1000));
+    timerState.running=false;timerState.endAt=0;
+    if(timerState.remaining===0){timerState.complete=true;if(!timerState.muted)playTimerChime();}
+    saveTimerState();renderTimer();
+  }
+  function resetSessionTimer() {
+    timerState.remaining=timerState.preset;timerState.running=false;timerState.endAt=0;timerState.complete=false;
+    saveTimerState();renderTimer();
+  }
+  function toggleTimerMute() {
+    timerState.muted=!timerState.muted;
+    if(!timerState.muted) prepareTimerAudio();
+    saveTimerState();renderTimer();
+  }
+  var timerAudio=null;
+  function prepareTimerAudio() {
+    var AudioCtor=window.AudioContext||window.webkitAudioContext;
+    if(!timerAudio&&AudioCtor){try{timerAudio=new AudioCtor();}catch(e){timerAudio=null;}}
+    if(timerAudio&&timerAudio.state==='suspended'&&timerAudio.resume){try{timerAudio.resume();}catch(e){}}
+  }
+  function playTimerChime() {
+    prepareTimerAudio();
+    if(!timerAudio||!timerAudio.createOscillator) return;
+    try {
+      var oscillator=timerAudio.createOscillator(),gain=timerAudio.createGain(),start=timerAudio.currentTime;
+      oscillator.type='sine';oscillator.frequency.value=660;gain.gain.setValueAtTime(0.0001,start);gain.gain.exponentialRampToValueAtTime(0.07,start+0.04);gain.gain.exponentialRampToValueAtTime(0.0001,start+0.45);
+      oscillator.connect(gain);gain.connect(timerAudio.destination);oscillator.start(start);oscillator.stop(start+0.46);
+    } catch(e) {}
+  }
+  function updateSessionTimer() {
+    if(!timerState.running) return;
+    timerState.remaining=Math.max(0,Math.ceil((timerState.endAt-new Date().getTime())/1000));
+    if(timerState.remaining===0){timerState.running=false;timerState.endAt=0;timerState.complete=true;if(!timerState.muted)playTimerChime();saveTimerState();}
+    renderTimer();
+  }
+
+  setupPianoKeys();
+  setupTimerPicker();
+  setupTapTempo();
+  updateClock();
+  setInterval(updateClock,1000);
+  fetchWeather();
+  setInterval(fetchWeather,10*60*1000);
+  fetchAgenda();
+  setInterval(fetchAgenda,15*60*1000);
+  fetchAppleAgenda();
+  setInterval(fetchAppleAgenda,15*60*1000);
+  loadTimerState();
+  renderTimer();
+  renderMetronome();
+  setInterval(updateSessionTimer,250);
+  window.addEventListener('pagehide',function(){stopMetronome();releaseAllPianoNotes();},false);
+  document.addEventListener('visibilitychange',function(){if(document.hidden){stopMetronome();releaseAllPianoNotes();}},false);
+</script>
+</body>
+</html>

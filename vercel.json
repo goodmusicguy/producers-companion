@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/apple-calendar.js": {
+      "maxDuration": 30
+    }
+  }
+}
